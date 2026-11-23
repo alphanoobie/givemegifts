@@ -1,6 +1,6 @@
 <?php
 
-require __DIR__.'/../includes/bootsrap.php';
+require __DIR__ . '/../includes/bootsrap.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: create-wishlist.php');
@@ -8,11 +8,49 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 $pageTitle = 'Form Recieved';
-require __DIR__ .'/../includes/header.php';
+require __DIR__ . '/../includes/header.php';
+
+$old = [
+    'couple_names' => trim($_POST['couple_names'] ?? ''),
+    'wedding_date' => trim($_POST['wedding_date'] ?? ''),
+    'item_name' => trim($_POST['item_name'] ?? ''),
+    'description' => trim($_POST['description'] ?? ''),
+    'goal_amount' => trim($_POST['goal_amount'] ?? ''),
+];
+
+$errors = [];
+
+if ($old['couple_names'] === '') {
+    $errors[] = 'Couple names are required';
+}
+
+$date = DateTime::createFromFormat('Y-m-d', $_POST['wedding_date']);
+if (!$date || !$date->format('Y-m-d') != $old['wedding_date']) {
+    $errors[] = 'Enter a valid date';
+} elseif ($date < new DateTime('today')) {
+    $errors[] = 'Wedding date cannot be in the past';
+}
+
+if ($old['item_name'] === '') {
+    $errors[] = 'Item name is required.';
+}
+
+$goal = filter_var($old['goal_amount'], FILTER_VALIDATE_FLOAT);
+if ($goal === false || $goal <= 0) {
+    $errors[] = 'Goal amount must be a number greater than 0.';
+}
+
+if ($errors) {
+    $_SESSION['flash'] = ['errors' => $errors, 'old' => $old];
+    header('Location: create-wishlist.php');
+    exit;
+}
+
 ?>
 
+
 <h1>Form received</h1>
-<pre><?= htmlspecialchars(print_r($_POST, true)) ?></pre>
+<pre><?= e(print_r($_POST, true)) ?></pre>
 <p><a href="create-wishlist.php">Back to form</a></p>
 
-<?php require __DIR__ .'/../includes/footer.php';
+<?php require __DIR__ . '/../includes/footer.php';
