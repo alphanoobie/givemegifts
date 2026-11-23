@@ -1,0 +1,4 @@
+<?php 
+date_default_timezone_set("Australia/Adelaide");
+session_start();
+?>
