@@ -46,7 +46,17 @@ if ($errors) {
     exit;
 }
 
-?>
+$_SESSION['wishlist'] = [
+    "couple_names" => $old["couple names"],
+    "wedding_date" => $old["wedding_date"],
+    'items' => [
+        'name' => $old['item_name'],
+        'description' => $old['description'],
+        'goal_cents' => (int) round($goal * 100),
+    ]
+]
+
+    ?>
 
 
 <h1>Form received</h1>
