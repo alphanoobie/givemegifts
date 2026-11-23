@@ -1,4 +1,7 @@
 <?php 
+
+require __DIR__.'/../includes/bootsrap.php';
+
 $pageTitle = "Create your wishlist";
 require __DIR__ ."/../includes/header.php";
 ?>

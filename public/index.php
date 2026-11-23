@@ -1,4 +1,7 @@
 <?php
+
+require __DIR__.'/../includes/bootsrap.php';
+
 $pageTitle = 'Home';
 require __DIR__ .'/../includes/header.php'
     ?>

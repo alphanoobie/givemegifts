@@ -1,4 +1,7 @@
 <?php
+
+require __DIR__.'/../includes/bootsrap.php';
+
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: create-wishlist.php');
     exit;
