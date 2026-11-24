@@ -50,9 +50,11 @@ $_SESSION['wishlist'] = [
     "couple_names" => $old["couple_names"],
     "wedding_date" => $old["wedding_date"],
     'items' => [
-        'name' => $old['item_name'],
-        'description' => $old['description'],
-        'goal_cents' => (int) round($goal * 100),
+        [
+            'name' => $old['item_name'],
+            'description' => $old['description'],
+            'goal_cents' => (int) round($goal * 100),
+        ]
     ]
 ];
 
