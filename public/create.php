@@ -25,8 +25,8 @@ if ($old['couple_names'] === '') {
 }
 
 $date = DateTime::createFromFormat('Y-m-d', $_POST['wedding_date']);
-if (!$date || !$date->format('Y-m-d') != $old['wedding_date']) {
-    $errors[] = 'Enter a valid date';
+if (!$date || $date->format('Y-m-d') != $old['wedding_date']) {
+    $errors[] = "Enter a valid date";
 } elseif ($date < new DateTime('today')) {
     $errors[] = 'Wedding date cannot be in the past';
 }
@@ -47,16 +47,19 @@ if ($errors) {
 }
 
 $_SESSION['wishlist'] = [
-    "couple_names" => $old["couple names"],
+    "couple_names" => $old["couple_names"],
     "wedding_date" => $old["wedding_date"],
     'items' => [
         'name' => $old['item_name'],
         'description' => $old['description'],
         'goal_cents' => (int) round($goal * 100),
     ]
-]
+];
 
-    ?>
+header('Location: wishlist.php');
+exit;
+
+?>
 
 
 <h1>Form received</h1>
