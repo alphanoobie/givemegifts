@@ -20,13 +20,13 @@ $pageTitle = $wishlist['couple_names'];
 require __DIR__ . '/../includes/header.php';
 ?>
 
-
+<pre><?= e(print_r($_SESSION, true)) ?></pre>
 
 <h1><?= e($wishlist['couple_names']) ?></h1>
 <p>Wedding date: <?= e($wishlist['wedding_date']) ?></p>
 
 <p>
-  <? e($wishlist) ?>
+  <?= e(print_r($wishlist, true)) ?>
 </p>
 
 <h2>Items</h2>
@@ -42,7 +42,7 @@ require __DIR__ . '/../includes/header.php';
           <br><?= e($item['description']) ?>
         <?php endif; ?>
 
-        <form action="delete-item.php" method="post" style="display:inline" onsubmit="return confirm('Delete this item?');">
+        <form action="delete_item.php" method="post" style="display:inline" onsubmit="return confirm('Delete this item?');">
           <input type="hidden" name="index" value="<?= (int) $index ?>">
           <button type="submit">Delete</button>
         </form>
@@ -60,7 +60,7 @@ require __DIR__ . '/../includes/header.php';
   </ul>
 <?php endif; ?>
 
-<form action="add-item.php" method="post">
+<form action="add_item.php" method="post">
   <label for="item_name">Item name</label>
   <input type="text" id="item_name" name="item_name" maxlength="150" required value="<?= e($old['item_name'] ?? '') ?>">
 
