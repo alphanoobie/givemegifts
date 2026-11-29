@@ -33,7 +33,3 @@ function validate_item(array $input): array
 
     return ['errors' => $errors, 'old' => $old, 'item' => $item];
 }
-
-header('Location: wishlist.php');
-exit()
-;

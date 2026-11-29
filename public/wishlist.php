@@ -20,14 +20,8 @@ $pageTitle = $wishlist['couple_names'];
 require __DIR__ . '/../includes/header.php';
 ?>
 
-<pre><?= e(print_r($_SESSION, true)) ?></pre>
-
 <h1><?= e($wishlist['couple_names']) ?></h1>
 <p>Wedding date: <?= e($wishlist['wedding_date']) ?></p>
-
-<p>
-  <?= e(print_r($wishlist, true)) ?>
-</p>
 
 <h2>Items</h2>
 <?php if (!$wishlist['items']): ?>
@@ -53,10 +47,10 @@ require __DIR__ . '/../includes/header.php';
 
 <h2>Add an item</h2>
 <?php if ($errors): ?>
-  <ul class="errors"></ul>
-  <?php foreach ($errors as $error): ?>
-    <li><? e($error); ?></li>
-  <?php endforeach; ?>
+  <ul class="errors">
+    <?php foreach ($errors as $error): ?>
+      <li><?= e($error); ?></li>
+    <?php endforeach; ?>
   </ul>
 <?php endif; ?>
 
