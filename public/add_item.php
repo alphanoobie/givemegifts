@@ -10,8 +10,6 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || empty($_SESSION['wishlist'])) {
 }
 
 $result = validate_item($_POST);
-error_log('POST: ' . print_r($_POST, true));
-error_log('RESULT: ' . print_r($result, true));
 
 if ($result['errors']) {
     $_SESSION['item_flash'] = [
