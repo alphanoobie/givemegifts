@@ -8,6 +8,7 @@ if (!$wishlist) {
   exit;
 }
 
+
 #check if errors and store in respective variables
 $flash = $_SESSION['item_flash'] ?? null;
 unset($_SESSION['item_flash']);
@@ -19,8 +20,14 @@ $pageTitle = $wishlist['couple_names'];
 require __DIR__ . '/../includes/header.php';
 ?>
 
+
+
 <h1><?= e($wishlist['couple_names']) ?></h1>
 <p>Wedding date: <?= e($wishlist['wedding_date']) ?></p>
+
+<p>
+  <? e($wishlist) ?>
+</p>
 
 <h2>Items</h2>
 <?php if (!$wishlist['items']): ?>

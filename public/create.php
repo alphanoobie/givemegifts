@@ -14,7 +14,7 @@ $old = [
     'couple_names' => trim($_POST['couple_names'] ?? ''),
     'wedding_date' => trim($_POST['wedding_date'] ?? ''),
     'item_name' => trim($_POST['item_name'] ?? ''),
-    'description' => trim($_POST['description'] ?? ''),
+    'item_description' => trim($_POST['item_description'] ?? ''),
     'goal_amount' => trim($_POST['goal_amount'] ?? ''),
 ];
 
@@ -52,7 +52,7 @@ $_SESSION['wishlist'] = [
     'items' => [
         [
             'name' => $old['item_name'],
-            'description' => $old['description'],
+            'description' => $old['item_description'],
             'goal_cents' => (int) round($goal * 100),
         ]
     ]
@@ -60,6 +60,9 @@ $_SESSION['wishlist'] = [
 
 header('Location: wishlist.php');
 exit;
+
+
+
 
 ?>
 
