@@ -1,6 +1,6 @@
 <?php
 
-require __DIR__ . './../includes/bootsrap.php';
+require __DIR__ . '/../includes/bootsrap.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST' || empty($_SESSION['wishlist'])) {
     header('Location: create-wishlist.php');

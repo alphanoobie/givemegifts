@@ -35,7 +35,7 @@ require __DIR__ . '/../includes/header.php';
           <br><?= e($item['description']) ?>
         <?php endif; ?>
 
-        <form action="delete_item.php" method="post" style="display:inline" onsubmit="return confirm('Delete this item?');">
+        <form action="delete-item.php" method="post" style="display:inline" onsubmit="return confirm('Delete this item?');">
           <input type="hidden" name="index" value="<?= (int) $index ?>">
           <button type="submit">Delete</button>
         </form>
