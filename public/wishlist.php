@@ -31,7 +31,7 @@ require __DIR__ . '/../includes/header.php';
     <?php foreach ($wishlist['items'] as $index => $item): ?>
       <li>
         <strong><?= e($item['name']) ?></strong>
-        &ndash; goal $<?= number_format($item['goal_cents'] / 100, 2) ?>
+        &ndash; goal $<?= formatMoney($item['goal_cents']) ?>
         <?php if ($item['description'] !== ''): ?>
           <br><?= e($item['description']) ?>
         <?php endif; ?>
