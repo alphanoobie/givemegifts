@@ -27,13 +27,18 @@ require __DIR__ . '/../includes/header.php';
   <p>No items yet. Add one below.</p>
 <?php else: ?>
   <ul>
-    <?php foreach ($wishlist['items'] as $item): ?>
+    <?php foreach ($wishlist['items'] as $index => $item): ?>
       <li>
         <strong><?= e($item['name']) ?></strong>
         &ndash; goal $<?= number_format($item['goal_cents'] / 100, 2) ?>
         <?php if ($item['description'] !== ''): ?>
           <br><?= e($item['description']) ?>
         <?php endif; ?>
+
+        <form action="delete_item.php" method="post" style="display:inline" onsubmit="return confirm('Delete this item?');">
+          <input type="hidden" name="index" value="<?= (int) $index ?>">
+          <button type="submit">Delete</button>
+        </form>
       </li>
     <?php endforeach; ?>
   </ul>
@@ -48,7 +53,7 @@ require __DIR__ . '/../includes/header.php';
   </ul>
 <?php endif; ?>
 
-<form action="add_item.php" method="post">
+<form action="add-item.php" method="post">
   <label for="item_name">Item name</label>
   <input type="text" id="item_name" name="item_name" maxlength="150" required value="<?= e($old['item_name'] ?? '') ?>">
 
