@@ -36,7 +36,8 @@ CREATE TABLE
         FOREIGN KEY (OwnerID) REFERENCES Users (UserID) ON DELETE RESTRICT,
         FOREIGN KEY (PartnerID) REFERENCES Users (UserID) ON DELETE SET NULL,
         UNIQUE (InviteToken)
-    )
+    );
+
 CREATE TABLE
     givemegifts.WishlistItems (
         ItemID INT NOT NULL AUTO_INCREMENT,
@@ -50,7 +51,8 @@ CREATE TABLE
         INDEX (WeddingID, SortOrder),
         PRIMARY KEY (ItemID),
         FOREIGN KEY (WeddingID) REFERENCES Weddings (WeddingID)
-    )
+    );
+
 CREATE TABLE
     givemegifts.Contributions (
         ContributionID INT NOT NULL AUTO_INCREMENT,
@@ -64,4 +66,4 @@ CREATE TABLE
         CreatedAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
         PRIMARY KEY (ContributionID),
         FOREIGN KEY (ItemID) REFERENCES WishlistItems (ItemID) ON DELETE RESTRICT
-    )
+    );
