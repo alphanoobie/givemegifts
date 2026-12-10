@@ -29,6 +29,7 @@ CREATE TABLE
         WeddingID INT NOT NULL AUTO_INCREMENT,
         OwnerID INT NOT NULL UNIQUE,
         PartnerID INT NULL,
+        Title VARCHAR(150) NOT NULL
         InviteToken CHAR(32) NOT NULL,
         WeddingDate DATE NOT NULL,
         CreatedAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -46,6 +47,7 @@ CREATE TABLE
         Description TEXT NULL,
         GoalCents INT NOT NULL,
         SortOrder INT NULL,
+        ArchivedAt DATETIME NULL,
         CreatedAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
         CHECK (GoalCents > 0),
         INDEX (WeddingID, SortOrder),
