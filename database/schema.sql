@@ -29,8 +29,7 @@ CREATE TABLE
         WeddingID INT NOT NULL AUTO_INCREMENT,
         OwnerID INT NOT NULL UNIQUE,
         PartnerID INT NULL,
-        Title VARCHAR(150) NOT NULL
-        InviteToken CHAR(32) NOT NULL,
+        Title VARCHAR(150) NOT NULL InviteToken CHAR(32) NOT NULL,
         WeddingDate DATE NOT NULL,
         CreatedAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
         PRIMARY KEY (WeddingID),
