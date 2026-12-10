@@ -9,7 +9,7 @@ INSERT INTO Weddings (WeddingID, OwnerID, PartnerID, Title, InviteToken, Wedding
 (1, 1, NULL, 'Sam & Alex', 'a1b2c3d4e5f60718293a4b5c6d7e8f90', '2027-03-20');
 
 -- Item 3 has no contributions on purpose, so you can test the allowed delete
-INSERT INTO WishlistItems (ItemID, WeddingID, Title, Description, GoalCents, SORT_ORDER) VALUES
+INSERT INTO WishlistItems (ItemID, WeddingID, Title, Description, GoalCents, SortOrder) VALUES
 (1, 1, 'Honeymoon in Bali', 'Flights and a week in Ubud', 500000, 1),
 (2, 1, 'Espresso machine', 'For our first home', 120000, 2),
 (3, 1, 'Weekend away in the Barossa', 'Cellar doors and a cosy cottage', 80000, 3);
