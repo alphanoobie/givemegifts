@@ -1,58 +1,77 @@
 <?php
 require __DIR__ . '/../includes/bootsrap.php';
+require __DIR__ . '/../includes/db.php';
 
-#Check if wishlist exists or redirects to create
-$wishlist = $_SESSION['wishlist'] ?? null;
-if (!$wishlist) {
-  header('Location: create-wishlist.php');
+// Extract wedding id from request
+$weddingID = filter_var(
+  $_GET['wedding'] ?? null,
+  FILTER_VALIDATE_INT,
+  ['options' => ['min_range' => 1]]
+);
+
+$wedding = false;
+$items = [];
+
+try {
+  // Get wedding from database
+  if ($weddingID) {
+    $stmt = $pdo->prepare('SELECT WeddingID, Title, WeddingDate FROM Weddings WHERE WeddingID = :weddingID');
+    $stmt->execute([$weddingID]);
+    $wedding = $stmt->fetch();
+
+    // fetch items from database
+    $stmt = $pdo->prepare(
+      'SELECT ItemID, Title,Description,GoalCents 
+      FROM WishlistItems
+      WHERE WeddingID = :weddingID AND ArchivedAt IS NULL
+      ORDER BY SortOrder, ItemID 
+      '
+    );
+    $stmt->execute([$weddingID]);
+    $items = $stmt->fetchAll();
+  }
+} catch (PDOException $e) {
+  error_log($e->getMessage());
+  http_response_code(500);
+  exit('Something went wrong');
+}
+
+if ($wedding === false) {
+  http_response_code(404);
+  $pageTitle = 'Wishlist not found';
+  require __DIR__ . '/../includes/header.php';
+  echo '<h1>Wishlist not found</h1>';
+  require __DIR__ . '/../includes/footer.php';
   exit;
 }
 
 
-#check if errors and store in respective variables
-$flash = $_SESSION['item_flash'] ?? null;
-unset($_SESSION['item_flash']);
-$errors = $flash['errors'] ?? [];
-$old = $flash['old'] ?? [];
-
-$pageTitle = $wishlist['couple_names'];
+$pageTitle = $wedding['Title'];
 
 require __DIR__ . '/../includes/header.php';
 ?>
-
-<h1><?= e($wishlist['couple_names']) ?></h1>
-<p>Wedding date: <?= e($wishlist['wedding_date']) ?></p>
+<h1><?= e($wedding['Title']) ?></h1>
+<p>Wedding date: <?= e($wedding['WeddingDate']) ?></p>
 
 <h2>Items</h2>
-<?php if (!$wishlist['items']): ?>
-  <p>No items yet. Add one below.</p>
+<?php if (!$items): ?>
+  <p>No items yet.</p>
 <?php else: ?>
   <ul>
-    <?php foreach ($wishlist['items'] as $index => $item): ?>
+    <?php foreach ($items as $item): ?>
       <li>
-        <strong><?= e($item['name']) ?></strong>
-        &ndash; goal $<?= formatMoney($item['goal_cents']) ?>
-        <?php if ($item['description'] !== ''): ?>
-          <br><?= e($item['description']) ?>
+        <strong><?= e($item['Title']) ?></strong>
+        &ndash; goal <?= e(formatMoney((int) $item['GoalCents'])) ?>
+        <?php if (!empty($item['Description'])): ?>
+          <br><?= e($item['Description']) ?>
         <?php endif; ?>
-
-        <form action="delete_item.php" method="post" style="display:inline" onsubmit="return confirm('Delete this item?');">
-          <input type="hidden" name="index" value="<?= (int) $index ?>">
-          <button type="submit">Delete</button>
-        </form>
       </li>
     <?php endforeach; ?>
   </ul>
 <?php endif; ?>
 
 <h2>Add an item</h2>
-<?php if ($errors): ?>
-  <ul class="errors">
-    <?php foreach ($errors as $error): ?>
-      <li><?= e($error); ?></li>
-    <?php endforeach; ?>
-  </ul>
-<?php endif; ?>
+
 
 <form action="add_item.php" method="post">
   <label for="item_name">Item name</label>
