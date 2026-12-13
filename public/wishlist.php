@@ -29,12 +29,13 @@ try {
      LEFT JOIN Contributions c ON c.ItemID = i.ItemID
      WHERE i.WeddingID = :wedding AND i.ArchivedAt IS NULL
      GROUP BY i.ItemID
-     ORDER BY i.SORT_ORDER, i.ItemID'
+     ORDER BY i.SortOrder, i.ItemID'
     );
     $stmt->execute([$weddingID]);
     $items = $stmt->fetchAll();
   }
 } catch (PDOException $e) {
+  print_r($e);
   error_log($e->getMessage());
   http_response_code(500);
   exit('Something went wrong');
