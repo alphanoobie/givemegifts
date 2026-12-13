@@ -14,3 +14,7 @@ function formatMoney(int $cent): string
 
 ini_set('display_errors', 1);
 error_reporting(E_ALL);
+
+function centsToInput(int $cents): string {
+    return sprintf('%d.%02d', intdiv($cents, 100), $cents % 100);
+}
