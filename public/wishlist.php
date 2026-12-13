@@ -23,11 +23,13 @@ try {
 
     // fetch items from database
     $stmt = $pdo->prepare(
-      'SELECT ItemID, Title,Description,GoalCents 
-      FROM WishlistItems
-      WHERE WeddingID = :weddingID AND ArchivedAt IS NULL
-      ORDER BY SortOrder, ItemID 
-      '
+      'SELECT i.ItemID, i.Title, i.Description, i.GoalCents,
+            COUNT(c.ContributionID) AS ContributionCount
+     FROM WishlistItems i
+     LEFT JOIN Contributions c ON c.ItemID = i.ItemID
+     WHERE i.WeddingID = :wedding AND i.ArchivedAt IS NULL
+     GROUP BY i.ItemID
+     ORDER BY i.SORT_ORDER, i.ItemID'
     );
     $stmt->execute([$weddingID]);
     $items = $stmt->fetchAll();
@@ -71,6 +73,21 @@ require __DIR__ . '/../includes/header.php';
           <br><?= e($item['Description']) ?>
         <?php endif; ?>
         <a href="edit_item.php?wedding=<?= (int) $weddingID ?>&amp;id=<?= (int) $item['ItemID'] ?>">Edit</a>
+        <?php if ((int) $item['ContributionCount'] === 0): ?>
+          <form action="delete_item.php" method="post" style="display:inline"
+            onsubmit="return confirm('Delete this item permanently?');">
+            <input type="hidden" name="wedding" value="<?= (int) $weddingId ?>">
+            <input type="hidden" name="item" value="<?= (int) $item['ItemID'] ?>">
+            <button type="submit">Delete</button>
+          </form>
+        <?php else: ?>
+          <form action="archive_item.php" method="post" style="display:inline"
+            onsubmit="return confirm('Archive this item? It will be hidden from the list.');">
+            <input type="hidden" name="wedding" value="<?= (int) $weddingId ?>">
+            <input type="hidden" name="item" value="<?= (int) $item['ItemID'] ?>">
+            <button type="submit">Archive</button>
+          </form>
+        <?php endif; ?>
       </li>
     <?php endforeach; ?>
   </ul>
