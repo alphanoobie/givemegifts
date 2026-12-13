@@ -65,6 +65,7 @@ require __DIR__ . '/../includes/header.php';
         <?php if (!empty($item['Description'])): ?>
           <br><?= e($item['Description']) ?>
         <?php endif; ?>
+        <a href="edit_item.php?wedding=<?= (int) $weddingID ?>&amp;id=<?= (int) $item['ItemID'] ?>">Edit</a>
       </li>
     <?php endforeach; ?>
   </ul>
