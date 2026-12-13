@@ -1,6 +1,8 @@
 <?php
-$message = $_SESSION['flash_message'] ?? null;
-unset($_SESSION['flash_message']);
+$flash = $_SESSION['item_flash'] ?? [];
+unset($_SESSION['item_flash']);
+$errors = $flash['errors'] ?? [];
+$old = $flash['old'] ?? [];
 require __DIR__ . '/../includes/bootsrap.php';
 require __DIR__ . '/../includes/db.php';
 
@@ -56,8 +58,8 @@ $pageTitle = $wedding['Title'];
 require __DIR__ . '/../includes/header.php';
 ?>
 <h1><?= e($wedding['Title']) ?></h1>
-<?php if ($message): ?>
-  <p class="notice"><?= e($message) ?></p>
+<?php if ($flash): ?>
+  <p class="notice"><?= e($flash) ?></p>
 <?php endif; ?>
 <p>Wedding date: <?= e($wedding['WeddingDate']) ?></p>
 
@@ -97,19 +99,31 @@ require __DIR__ . '/../includes/header.php';
 <h2>Add an item</h2>
 
 
+<h2>Add an item</h2>
+
+<?php if ($errors): ?>
+  <ul class="errors">
+    <?php foreach ($errors as $error): ?>
+      <li><?= e($error) ?></li>
+    <?php endforeach; ?>
+  </ul>
+<?php endif; ?>
+
 <form action="add_item.php" method="post">
+  <input type="hidden" name="wedding" value="<?= (int) $weddingId ?>">
+
   <label for="item_name">Item name</label>
-  <input type="text" id="item_name" name="item_name" maxlength="150" required value="<?= e($old['item_name'] ?? '') ?>">
+  <input type="text" id="item_name" name="item_name" maxlength="150"
+         required value="<?= e($old['item_name'] ?? '') ?>">
 
   <label for="item_description">Description</label>
   <textarea id="item_description" name="item_description" rows="3"
-    maxlength="1000"><?= e($old['item_description'] ?? '') ?></textarea>
+            maxlength="1000"><?= e($old['item_description'] ?? '') ?></textarea>
 
   <label for="goal_amount">Goal amount (AUD)</label>
-  <input type="number" id="goal_amount" name="goal_amount" min="1" step="0.01" required
-    value="<?= e($old['goal_amount'] ?? '') ?>">
+  <input type="number" id="goal_amount" name="goal_amount" min="0.01" step="0.01"
+         required value="<?= e($old['goal_amount'] ?? '') ?>">
 
   <button type="submit">Add item</button>
 </form>
-
 <?php require __DIR__ . '/../includes/footer.php'; ?>
