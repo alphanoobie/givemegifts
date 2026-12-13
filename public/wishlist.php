@@ -1,4 +1,6 @@
 <?php
+$message = $_SESSION['flash_message'] ?? null;
+unset($_SESSION['flash_message']);
 require __DIR__ . '/../includes/bootsrap.php';
 require __DIR__ . '/../includes/db.php';
 
@@ -51,6 +53,9 @@ $pageTitle = $wedding['Title'];
 require __DIR__ . '/../includes/header.php';
 ?>
 <h1><?= e($wedding['Title']) ?></h1>
+<?php if ($message): ?>
+  <p class="notice"><?= e($message) ?></p>
+<?php endif; ?>
 <p>Wedding date: <?= e($wedding['WeddingDate']) ?></p>
 
 <h2>Items</h2>
