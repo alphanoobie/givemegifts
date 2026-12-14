@@ -98,9 +98,6 @@ require __DIR__ . '/../includes/header.php';
 
 <h2>Add an item</h2>
 
-
-<h2>Add an item</h2>
-
 <?php if ($errors): ?>
   <ul class="errors">
     <?php foreach ($errors as $error): ?>
