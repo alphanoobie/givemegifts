@@ -110,16 +110,15 @@ require __DIR__ . '/../includes/header.php';
   <input type="hidden" name="wedding" value="<?= (int) $weddingId ?>">
 
   <label for="item_name">Item name</label>
-  <input type="text" id="item_name" name="item_name" maxlength="150"
-         required value="<?= e($old['item_name'] ?? '') ?>">
+  <input type="text" id="item_name" name="item_name" maxlength="150" required value="<?= e($old['item_name'] ?? '') ?>">
 
   <label for="item_description">Description</label>
   <textarea id="item_description" name="item_description" rows="3"
-            maxlength="1000"><?= e($old['item_description'] ?? '') ?></textarea>
+    maxlength="1000"><?= e($old['item_description'] ?? '') ?></textarea>
 
   <label for="goal_amount">Goal amount (AUD)</label>
-  <input type="number" id="goal_amount" name="goal_amount" min="0.01" step="0.01"
-         required value="<?= e($old['goal_amount'] ?? '') ?>">
+  <input type="number" id="goal_amount" name="goal_amount" min="0.01" step="0.01" required
+    value="<?= e($old['goal_amount'] ?? '') ?>">
 
   <button type="submit">Add item</button>
 </form>
