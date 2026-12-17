@@ -38,6 +38,29 @@ try {
     $stmt->execute(['wedding' => $weddingID]);
     $items = $stmt->fetchAll();
   }
+
+
+
+  // TOTAL GOAL AND RAISED AMOUNT
+  $stmt = $pdo->prepare(
+    "SELECT
+       (SELECT COALESCE(SUM(GoalCents), 0)
+        FROM WishlistItems
+        WHERE WeddingID = :wedding_goal AND ArchivedAt IS NULL) AS TotalGoalCents,
+       (SELECT COALESCE(SUM(c.AmountCents), 0)
+        FROM Contributions c
+        JOIN WishlistItems i ON i.ItemID = c.ItemID
+        WHERE i.WeddingID = :wedding_raised AND c.Status = 'paid') AS TotalRaisedCents"
+  );
+  $stmt->execute([
+    'wedding_goal' => $weddingID,
+    'wedding_raised' => $weddingID,
+  ]);
+  $totals = $stmt->fetch();
+
+  $totalGoal = (int) $totals['TotalGoalCents'];
+  $totalRaised = (int) $totals['TotalRaisedCents'];
+  $totalPercent = fundedPercent($totalRaised, $totalGoal);
 } catch (PDOException $e) {
   print_r($e);
   error_log($e->getMessage());
@@ -84,7 +107,7 @@ require __DIR__ . '/../includes/header.php';
           aria-label="Funding progress for <?= e($item['Title']) ?>"><?= $percent ?>%</progress>
         <span>
           <?= e(formatMoney($raised)) ?> of <?= e(formatMoney($goal)) ?> (<?= $percent ?>%)
-          &middot; 
+          &middot;
         </span> (<?= $paidBy ?>     <?= $paidBy === 1 ? 'contributor' : 'contributors' ?>)
         <?php if (!empty($item['Description'])): ?>
           <br><?= e($item['Description']) ?>
@@ -110,7 +133,6 @@ require __DIR__ . '/../includes/header.php';
   </ul>
 <?php endif; ?>
 
-<h2>Add an item</h2>
 
 <?php if ($errors): ?>
   <ul class="errors">
@@ -120,6 +142,20 @@ require __DIR__ . '/../includes/header.php';
   </ul>
 <?php endif; ?>
 
+<h2>Total</h2>
+<progress max="100" value="<?= min(100, $totalPercent) ?>">
+  <?= $totalPercent ?>%
+</progress>
+<p>
+  <strong>
+    <?= e(formatMoney($totalRaised)) ?>
+  </strong>
+  raised of
+  <?= e(formatMoney($totalGoal)) ?> (
+  <?= $totalPercent ?>%)
+</p>
+
+<h2>Add an item</h2>
 <form action="add_item.php" method="post">
   <input type="hidden" name="wedding" value="<?= (int) $weddingId ?>">
 
