@@ -61,6 +61,25 @@ try {
   $totalGoal = (int) $totals['TotalGoalCents'];
   $totalRaised = (int) $totals['TotalRaisedCents'];
   $totalPercent = fundedPercent($totalRaised, $totalGoal);
+
+
+  // CONTRIBUTOR LIST
+  $stmt = $pdo->prepare(
+    "SELECT c.ItemID, c.GuestName, c.Message, c.CreatedAt
+     FROM Contributions c
+     JOIN WishlistItems i ON i.ItemID = c.ItemID
+     WHERE i.WeddingID = :wedding
+       AND i.ArchivedAt IS NULL
+       AND c.Status = 'paid'
+     ORDER BY c.CreatedAt DESC, c.ContributionID DESC"
+  );
+  $stmt->execute(['wedding' => $weddingID]);
+
+  // Bucket the rows by item: [ItemID => [row, row, ...]]
+  $contributorsByItem = [];
+  foreach ($stmt->fetchAll() as $row) {
+    $contributorsByItem[(int) $row['ItemID']][] = $row;
+  }
 } catch (PDOException $e) {
   print_r($e);
   error_log($e->getMessage());
@@ -128,6 +147,28 @@ require __DIR__ . '/../includes/header.php';
             <button type="submit">Archive</button>
           </form>
         <?php endif; ?>
+        <!-- Contributor List -->
+        <?php $guests = $contributorsByItem[(int) $item['ItemID']] ?? []; ?>
+
+        <?php if ($guests): ?>
+          <ul class="contributors">
+            <?php foreach ($guests as $g): ?>
+              <li>
+                <strong>
+                  <?= e($g['GuestName']) ?>
+                </strong>
+                <small>
+                  <?= e(date('j M Y', strtotime($g['CreatedAt']))) ?>
+                </small>
+                <?php if ($g['Message'] !== null && $g['Message'] !== ''): ?>
+                  <br>
+                  <?= e($g['Message']) ?>
+                <?php endif; ?>
+              </li>
+            <?php endforeach; ?>
+          </ul>
+        <?php endif; ?>
+        <!-- Contributor List -->
       </li>
     <?php endforeach; ?>
   </ul>
