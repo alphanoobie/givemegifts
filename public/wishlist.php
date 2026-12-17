@@ -25,15 +25,17 @@ try {
 
     // fetch items from database
     $stmt = $pdo->prepare(
-      'SELECT i.ItemID, i.Title, i.Description, i.GoalCents,
+      "SELECT i.ItemID, i.Title, i.Description, i.GoalCents,
+            COALESCE(SUM(CASE WHEN c.Status = 'paid' THEN c.AmountCents END), 0) AS RaisedCents,
+            COUNT(CASE WHEN c.Status = 'paid' THEN c.ContributionID END) AS ContributorCount,
             COUNT(c.ContributionID) AS ContributionCount
      FROM WishlistItems i
      LEFT JOIN Contributions c ON c.ItemID = i.ItemID
      WHERE i.WeddingID = :wedding AND i.ArchivedAt IS NULL
      GROUP BY i.ItemID
-     ORDER BY i.SortOrder, i.ItemID'
+     ORDER BY i.SortOrder, i.ItemID"
     );
-    $stmt->execute([$weddingID]);
+    $stmt->execute(['wedding' => $weddingID]);
     $items = $stmt->fetchAll();
   }
 } catch (PDOException $e) {
@@ -69,9 +71,15 @@ require __DIR__ . '/../includes/header.php';
 <?php else: ?>
   <ul>
     <?php foreach ($items as $item): ?>
+      <?php
+      $raised = (int) $item['RaisedCents'];
+      $goal = (int) $item['GoalCents'];
+      $paidBy = (int) $item['ContributorCount'];
+      ?>
       <li>
         <strong><?= e($item['Title']) ?></strong>
-        &ndash; goal <?= e(formatMoney((int) $item['GoalCents'])) ?>
+        &ndash; <?= e(formatMoney($raised)) ?> raised of <?= e(formatMoney($goal)) ?>
+        (<?= $paidBy ?>     <?= $paidBy === 1 ? 'contributor' : 'contributors' ?>)
         <?php if (!empty($item['Description'])): ?>
           <br><?= e($item['Description']) ?>
         <?php endif; ?>
