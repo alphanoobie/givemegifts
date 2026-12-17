@@ -75,11 +75,17 @@ require __DIR__ . '/../includes/header.php';
       $raised = (int) $item['RaisedCents'];
       $goal = (int) $item['GoalCents'];
       $paidBy = (int) $item['ContributorCount'];
+      $percent = fundedPercent($raised, $goal);
+      $barValue = min(100, $percent);
       ?>
       <li>
         <strong><?= e($item['Title']) ?></strong>
-        &ndash; <?= e(formatMoney($raised)) ?> raised of <?= e(formatMoney($goal)) ?>
-        (<?= $paidBy ?>     <?= $paidBy === 1 ? 'contributor' : 'contributors' ?>)
+        <progress max="100" value="<?= $barValue ?>"
+          aria-label="Funding progress for <?= e($item['Title']) ?>"><?= $percent ?>%</progress>
+        <span>
+          <?= e(formatMoney($raised)) ?> of <?= e(formatMoney($goal)) ?> (<?= $percent ?>%)
+          &middot; 
+        </span> (<?= $paidBy ?>     <?= $paidBy === 1 ? 'contributor' : 'contributors' ?>)
         <?php if (!empty($item['Description'])): ?>
           <br><?= e($item['Description']) ?>
         <?php endif; ?>
