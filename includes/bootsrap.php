@@ -15,6 +15,15 @@ function formatMoney(int $cent): string
 ini_set('display_errors', 1);
 error_reporting(E_ALL);
 
-function centsToInput(int $cents): string {
+function centsToInput(int $cents): string
+{
     return sprintf('%d.%02d', intdiv($cents, 100), $cents % 100);
+}
+
+function fundedPercent(int $raisedCents, int $goalCents): int
+{
+    if ($goalCents <= 0) {
+        return 0;
+    }
+    return intdiv($raisedCents * 100, $goalCents);
 }
