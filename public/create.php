@@ -110,7 +110,7 @@ try {
 }
 
 
-header('Location: wishlist.php');
+header("Location: wishlist.php?wedding=$weddingID");
 exit;
 
 
