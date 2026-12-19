@@ -10,6 +10,8 @@ session_set_cookie_params(
     ]
 );
 ini_set('session.use_strict_mode', 1);
+ini_set('display_errors', '1');
+error_reporting(E_ALL);
 session_start();
 
 function e(?string $value): string
