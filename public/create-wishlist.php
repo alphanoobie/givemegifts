@@ -1,6 +1,8 @@
 <?php
 
 require __DIR__ . '/../includes/bootsrap.php';
+require_once __DIR__ . '/../includes/auth.php';
+requireLogin();
 
 $flash = $_SESSION['flash'] ?? [];
 unset($_SESSION['flash']);

@@ -5,6 +5,8 @@ $errors = $flash['errors'] ?? [];
 $old = $flash['old'] ?? [];
 require __DIR__ . '/../includes/bootsrap.php';
 require __DIR__ . '/../includes/db.php';
+require_once __DIR__ . '/../includes/auth.php';
+requireLogin();
 
 // Extract wedding id from request
 $weddingID = filter_var(

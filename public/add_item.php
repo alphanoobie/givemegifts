@@ -2,6 +2,8 @@
 require __DIR__ . '/../includes/bootsrap.php';
 require __DIR__ . '/../includes/db.php';
 require __DIR__ . '/../includes/items.php';
+require_once __DIR__ . '/../includes/auth.php';
+requireLogin();
 
 // Only a form submission is allowed
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {

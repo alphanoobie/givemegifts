@@ -2,6 +2,8 @@
 require __DIR__ . '/../includes/bootsrap.php';
 require __DIR__ . '/../includes/db.php';
 require __DIR__ . '/../includes/items.php';
+require_once __DIR__ . '/../includes/auth.php';
+requireLogin();
 
 function notFound(): void
 {
