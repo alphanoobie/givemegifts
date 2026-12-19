@@ -72,5 +72,5 @@ try {
 }
 
 $_SESSION['flash_message'] = 'Your wishlist has been created.';
-header('Location: wishlist.php?wedding=' . $weddingId);   // drop ?wedding= once wishlist.php finds it from the session
+header('Location: wishlist.php?');   // drop ?wedding= once wishlist.php finds it from the session
 exit;

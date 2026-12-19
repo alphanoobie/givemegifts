@@ -10,8 +10,8 @@ $userId = currentUserId();
 
 $wedding = getWeddingForUser($pdo, $userId);
 if ($wedding !== null) {
-    header('Location: wishlist.php?wedding=' . (int) $wedding['WeddingID']);
-    exit;
+  header('Location: wishlist.php');
+  exit;
 }
 
 
