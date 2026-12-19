@@ -15,7 +15,7 @@ function listItemsForUser(PDO $pdo, int $userId): array
          WHERE (w.OwnerID = :owner OR w.PartnerID = :partner)
            AND i.ArchivedAt IS NULL
          GROUP BY i.ItemID
-         ORDER BY i.SORT_ORDER, i.ItemID"
+         ORDER BY i.SortOrder, i.ItemID"
     );
     $stmt->execute(['owner' => $userId, 'partner' => $userId]);
     return $stmt->fetchAll();
@@ -43,9 +43,9 @@ function addItemForUser(
     PDO $pdo, int $userId, string $title, ?string $description, int $goalCents
 ): bool {
     $stmt = $pdo->prepare(
-        'INSERT INTO WishlistItems (WeddingID, Title, Description, GoalCents, SORT_ORDER)
+        'INSERT INTO WishlistItems (WeddingID, Title, Description, GoalCents, SortOrder)
          SELECT w.WeddingID, :title, :description, :goal,
-                COALESCE((SELECT MAX(x.SORT_ORDER) FROM WishlistItems x
+                COALESCE((SELECT MAX(x.SortOrder) FROM WishlistItems x
                           WHERE x.WeddingID = w.WeddingID), 0) + 1
          FROM Weddings w
          WHERE (w.OwnerID = :owner OR w.PartnerID = :partner)

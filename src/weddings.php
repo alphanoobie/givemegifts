@@ -38,7 +38,7 @@ function createWeddingWithFirstItem(
         $weddingId = (int) $pdo->lastInsertId();
 
         $stmt = $pdo->prepare(
-            'INSERT INTO WishlistItems (WeddingID, Title, Description, GoalCents, SORT_ORDER)
+            'INSERT INTO WishlistItems (WeddingID, Title, Description, GoalCents, SortOrder)
              VALUES (:wedding, :title, :description, :goal, 1)'
         );
         $stmt->execute([
