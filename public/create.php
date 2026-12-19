@@ -1,62 +1,47 @@
 <?php
-
-require __DIR__ . '/../includes/bootsrap.php';
-require __DIR__ . '/../includes/db.php';
+require_once __DIR__ . '/../includes/bootsrap.php';
 require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/db.php';
+require_once __DIR__ . '/../includes/items.php';       // validate_item()
+require_once __DIR__ . '/../src/weddings.php';
 requireLogin();
+$userId = currentUserId();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: create-wishlist.php');
     exit;
 }
+// Build 4: verifyCsrf();
 
-require __DIR__ . '/../includes/items.php';
+// Hiding the form is not enough: someone can POST here directly
+if (getWeddingForUser($pdo, $userId) !== null) {
+    $_SESSION['flash_message'] = 'You already have a wishlist.';
+    header('Location: wishlist.php');
+    exit;
+}
 
-$pageTitle = 'Form Recieved';
-require __DIR__ . '/../includes/header.php';
-
+// 1. Collect and validate
 $old = [
     'couple_names' => trim($_POST['couple_names'] ?? ''),
     'wedding_date' => trim($_POST['wedding_date'] ?? ''),
-    'item_name' => trim($_POST['item_name'] ?? ''),
-    'item_description' => trim($_POST['item_description'] ?? ''),
-    'goal_amount' => trim($_POST['goal_amount'] ?? ''),
 ];
-
-$item = [
-    'item_name' => trim($_POST['item_name'] ?? ''),
-    'item_description' => trim($_POST['item_description'] ?? ''),
-    'goal_amount' => trim($_POST['goal_amount'] ?? ''),
-];
-
 $errors = [];
 
-$validitem = validate_item($item);
-if ($validitem['errors']) {
-    $errors[] = $validitem['errors'];
+if ($old['couple_names'] === '' || mb_strlen($old['couple_names']) > 150) {
+    $errors[] = 'Couple names are required (max 150 characters).';
 }
 
-if ($old['couple_names'] === '') {
-    $errors[] = 'Couple names are required';
-}
-
-$date = DateTime::createFromFormat('Y-m-d', $_POST['wedding_date']);
-if (!$date || $date->format('Y-m-d') != $old['wedding_date']) {
-    $errors[] = "Enter a valid date";
+$date = DateTime::createFromFormat('Y-m-d', $old['wedding_date']);
+if (!$date || $date->format('Y-m-d') !== $old['wedding_date']) {
+    $errors[] = 'Enter a valid wedding date.';
 } elseif ($date < new DateTime('today')) {
-    $errors[] = 'Wedding date cannot be in the past';
+    $errors[] = 'Wedding date cannot be in the past.';
 }
 
-if ($old['item_name'] === '') {
-    $errors[] = 'Item name is required.';
-}
-
-$goal = filter_var($old['goal_amount'], FILTER_VALIDATE_FLOAT);
-if ($goal === false || $goal <= 0) {
-    $errors[] = 'Goal amount must be a number greater than 0.';
-}
-
-
+// The item fields reuse the same rules as add and edit
+$itemResult = validate_item($_POST);
+$errors = array_merge($errors, $itemResult['errors']);
+$old = array_merge($old, $itemResult['old']);
 
 if ($errors) {
     $_SESSION['flash'] = ['errors' => $errors, 'old' => $old];
@@ -64,65 +49,28 @@ if ($errors) {
     exit;
 }
 
-$_SESSION['wishlist'] = [
-    "couple_names" => $old["couple_names"],
-    "wedding_date" => $old["wedding_date"],
-    'items' => [
-        [
-            'name' => $old['item_name'],
-            'description' => $old['item_description'],
-            'goal_cents' => (int) round($goal * 100),
-        ]
-    ]
-];
-
+// 2. Save both rows together, owned by the logged-in user
 try {
-
-    $pdo->beginTransaction();
-    $wedding = $pdo->prepare('INSERT INTO Weddings 
-        (OwnerID, Title, InviteToken, WeddingDate) 
-        VALUES (:OwnerID, :Title, :InviteToken, :WeddingDate)');
-
-    $wedding->execute(
-        [
-            'OwnerID' => 1,
-            'Title' => $old['couple_names'],
-            'InviteToken' => bin2hex(random_bytes(16)),
-            'WeddingDate' => $old['wedding_date']
-        ]
+    $weddingId = createWeddingWithFirstItem(
+        $pdo,
+        $userId,
+        $old['couple_names'],
+        $old['wedding_date'],
+        $itemResult['item']
     );
-    $weddingID = $pdo->lastInsertId();
-
-    $wishlistitem = $pdo->prepare('INSERT INTO WishlistItems (WeddingID, Title, Description, GoalCents, SortOrder) VALUES (:WeddingID, :Title, :Description, :GoalCents, :SortOrder)');
-    $wishlistitem->execute([
-        'WeddingID' => $weddingID,
-        'Title' => $item['item_name'],
-        'Description' => $item['item_description'],
-        'GoalCents' => ($item['goal_amount']) * 100,
-        'SortOrder' => 1
-    ]);
-
-    $pdo->commit();
-
 } catch (PDOException $e) {
-    $pdo->rollBack();
+    // 1062 = duplicate key: UNIQUE (OwnerID) fired because they already have a wedding
+    if ((int) ($e->errorInfo[1] ?? 0) === 1062 && getWeddingForUser($pdo, $userId) !== null) {
+        $_SESSION['flash_message'] = 'You already have a wishlist.';
+        header('Location: wishlist.php');
+        exit;
+    }
     error_log($e->getMessage());
+    print_r($e->getMessage());
     http_response_code(500);
-    exit('Could not create wedding!');
+    exit('Something went wrong. Please try again.');
 }
 
-
-header("Location: wishlist.php?wedding=$weddingID");
+$_SESSION['flash_message'] = 'Your wishlist has been created.';
+header('Location: wishlist.php?wedding=' . $weddingId);   // drop ?wedding= once wishlist.php finds it from the session
 exit;
-
-
-
-
-?>
-
-
-<h1>Form received</h1>
-<pre><?= e(print_r($_POST, true)) ?></pre>
-<p><a href="create-wishlist.php">Back to form</a></p>
-
-<?php require __DIR__ . '/../includes/footer.php';

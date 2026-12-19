@@ -1,8 +1,19 @@
 <?php
 
-require __DIR__ . '/../includes/bootsrap.php';
+require_once __DIR__ . '/../includes/bootsrap.php';
 require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/db.php';
+require_once __DIR__ . '/../src/weddings.php';
+require_once __DIR__ . '/../src/wishlist_items.php';
 requireLogin();
+$userId = currentUserId();
+
+$wedding = getWeddingForUser($pdo, $userId);
+if ($wedding !== null) {
+    header('Location: wishlist.php?wedding=' . (int) $wedding['WeddingID']);
+    exit;
+}
+
 
 $flash = $_SESSION['flash'] ?? [];
 unset($_SESSION['flash']);
