@@ -28,7 +28,7 @@ CREATE TABLE
     givemegifts.Weddings (
         WeddingID INT NOT NULL AUTO_INCREMENT,
         -- Change OwnerID to Unique later. One user can only have one wedding
-        OwnerID INT NOT NULL, 
+        OwnerID INT NOT NULL UNIQUE, 
         PartnerID INT NULL,
         Title VARCHAR(150) NOT NULL,
         InviteToken CHAR(32) NOT NULL,
