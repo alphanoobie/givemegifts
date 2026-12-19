@@ -1,0 +1,154 @@
+<?php
+// Every function takes $userId, and every query joins Weddings and filters on it.
+// No function in this file looks an item up by ItemID alone.
+
+function listItemsForUser(PDO $pdo, int $userId): array
+{
+    $stmt = $pdo->prepare(
+        "SELECT i.ItemID, i.Title, i.Description, i.GoalCents,
+                COALESCE(SUM(CASE WHEN c.Status = 'paid' THEN c.AmountCents END), 0) AS RaisedCents,
+                COUNT(CASE WHEN c.Status = 'paid' THEN c.ContributionID END) AS ContributorCount,
+                COUNT(c.ContributionID) AS ContributionCount
+         FROM WishlistItems i
+         JOIN Weddings w ON w.WeddingID = i.WeddingID
+         LEFT JOIN Contributions c ON c.ItemID = i.ItemID
+         WHERE (w.OwnerID = :owner OR w.PartnerID = :partner)
+           AND i.ArchivedAt IS NULL
+         GROUP BY i.ItemID
+         ORDER BY i.SORT_ORDER, i.ItemID"
+    );
+    $stmt->execute(['owner' => $userId, 'partner' => $userId]);
+    return $stmt->fetchAll();
+}
+
+function getItemForUser(PDO $pdo, int $userId, int $itemId): ?array
+{
+    $stmt = $pdo->prepare(
+        'SELECT i.ItemID, i.WeddingID, i.Title, i.Description, i.GoalCents
+         FROM WishlistItems i
+         JOIN Weddings w ON w.WeddingID = i.WeddingID
+         WHERE i.ItemID = :item
+           AND (w.OwnerID = :owner OR w.PartnerID = :partner)
+           AND i.ArchivedAt IS NULL'
+    );
+    $stmt->execute(['item' => $itemId, 'owner' => $userId, 'partner' => $userId]);
+    $item = $stmt->fetch();
+
+    return $item === false ? null : $item;
+}
+
+// Adds to the user's own wedding, so no wedding ID comes from the request.
+// Returns false when the user has no wedding.
+function addItemForUser(
+    PDO $pdo, int $userId, string $title, ?string $description, int $goalCents
+): bool {
+    $stmt = $pdo->prepare(
+        'INSERT INTO WishlistItems (WeddingID, Title, Description, GoalCents, SORT_ORDER)
+         SELECT w.WeddingID, :title, :description, :goal,
+                COALESCE((SELECT MAX(x.SORT_ORDER) FROM WishlistItems x
+                          WHERE x.WeddingID = w.WeddingID), 0) + 1
+         FROM Weddings w
+         WHERE (w.OwnerID = :owner OR w.PartnerID = :partner)
+         ORDER BY w.WeddingID
+         LIMIT 1'
+    );
+    $stmt->execute([
+        'title' => $title, 'description' => $description, 'goal' => $goalCents,
+        'owner' => $userId, 'partner' => $userId,
+    ]);
+    return $stmt->rowCount() === 1;
+}
+
+// The caller has already fetched the item with getItemForUser(), so a 0 row
+// count (nothing changed) is not an error. The ownership join still guards the write.
+function updateItemForUser(
+    PDO $pdo, int $userId, int $itemId, string $title, ?string $description, int $goalCents
+): void {
+    $stmt = $pdo->prepare(
+        'UPDATE WishlistItems i
+         JOIN Weddings w ON w.WeddingID = i.WeddingID
+         SET i.Title = :title, i.Description = :description, i.GoalCents = :goal
+         WHERE i.ItemID = :item
+           AND (w.OwnerID = :owner OR w.PartnerID = :partner)
+           AND i.ArchivedAt IS NULL'
+    );
+    $stmt->execute([
+        'title' => $title, 'description' => $description, 'goal' => $goalCents,
+        'item' => $itemId, 'owner' => $userId, 'partner' => $userId,
+    ]);
+}
+
+// Throws PDOException (error 1451) when the item has contributions. The page catches it.
+function deleteItemForUser(PDO $pdo, int $userId, int $itemId): bool
+{
+    $stmt = $pdo->prepare(
+        'DELETE i FROM WishlistItems i
+         JOIN Weddings w ON w.WeddingID = i.WeddingID
+         WHERE i.ItemID = :item
+           AND (w.OwnerID = :owner OR w.PartnerID = :partner)
+           AND i.ArchivedAt IS NULL'
+    );
+    $stmt->execute(['item' => $itemId, 'owner' => $userId, 'partner' => $userId]);
+    return $stmt->rowCount() === 1;
+}
+
+function archiveItemForUser(PDO $pdo, int $userId, int $itemId): bool
+{
+    $stmt = $pdo->prepare(
+        'UPDATE WishlistItems i
+         JOIN Weddings w ON w.WeddingID = i.WeddingID
+         SET i.ArchivedAt = NOW()
+         WHERE i.ItemID = :item
+           AND (w.OwnerID = :owner OR w.PartnerID = :partner)
+           AND i.ArchivedAt IS NULL'
+    );
+    $stmt->execute(['item' => $itemId, 'owner' => $userId, 'partner' => $userId]);
+    return $stmt->rowCount() === 1;
+}
+
+// Totals: the ownership filter sits once in the outer query, and the two subqueries
+// read each table separately, which avoids the fan-out trap.
+function getTotalsForUser(PDO $pdo, int $userId): array
+{
+    $stmt = $pdo->prepare(
+        "SELECT
+           (SELECT COALESCE(SUM(i.GoalCents), 0) FROM WishlistItems i
+            WHERE i.WeddingID = w.WeddingID AND i.ArchivedAt IS NULL) AS TotalGoalCents,
+           (SELECT COALESCE(SUM(c.AmountCents), 0) FROM Contributions c
+            JOIN WishlistItems i ON i.ItemID = c.ItemID
+            WHERE i.WeddingID = w.WeddingID AND c.Status = 'paid') AS TotalRaisedCents
+         FROM Weddings w
+         WHERE (w.OwnerID = :owner OR w.PartnerID = :partner)
+         ORDER BY w.WeddingID
+         LIMIT 1"
+    );
+    $stmt->execute(['owner' => $userId, 'partner' => $userId]);
+    $row = $stmt->fetch();
+
+    return [
+        'goal'   => (int) ($row['TotalGoalCents'] ?? 0),
+        'raised' => (int) ($row['TotalRaisedCents'] ?? 0),
+    ];
+}
+
+// Paid contributions, grouped by item in the caller. No emails are selected.
+function listContributorsForUser(PDO $pdo, int $userId): array
+{
+    $stmt = $pdo->prepare(
+        "SELECT c.ItemID, c.GuestName, c.Message, c.CreatedAt
+         FROM Contributions c
+         JOIN WishlistItems i ON i.ItemID = c.ItemID
+         JOIN Weddings w ON w.WeddingID = i.WeddingID
+         WHERE (w.OwnerID = :owner OR w.PartnerID = :partner)
+           AND i.ArchivedAt IS NULL
+           AND c.Status = 'paid'
+         ORDER BY c.CreatedAt DESC, c.ContributionID DESC"
+    );
+    $stmt->execute(['owner' => $userId, 'partner' => $userId]);
+
+    $byItem = [];
+    foreach ($stmt->fetchAll() as $row) {
+        $byItem[(int) $row['ItemID']][] = $row;
+    }
+    return $byItem;
+}
