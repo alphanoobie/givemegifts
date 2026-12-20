@@ -71,6 +71,7 @@ try {
 
 // 4. Log them in
 session_regenerate_id(true);
+unset($_SESSION['csrf_token']);
 $_SESSION['user_id'] = $userId;
 
 header('Location: create-wishlist.php');

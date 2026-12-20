@@ -17,13 +17,13 @@ function failLogin(string $email): void
 {
     $_SESSION['login_flash'] = [
         'errors' => ['Email or password is wrong.'],   // identical for every failure
-        'old'    => ['email' => $email],               // never the password
+        'old' => ['email' => $email],               // never the password
     ];
     header('Location: login.php');
     exit;
 }
 
-$email    = strtolower(trim($_POST['email'] ?? ''));
+$email = strtolower(trim($_POST['email'] ?? ''));
 $password = $_POST['password'] ?? '';                  // not trimmed
 
 if ($email === '' || $password === '' || strlen($password) > 72) {
@@ -38,7 +38,7 @@ try {
     $user = $stmt->fetch();                            // false when there is no such email
 
     $valid = password_verify($password, $user['PasswordHash'] ?? DUMMY_HASH)
-             && $user !== false;
+        && $user !== false;
 
     if (!$valid) {
         failLogin($email);
@@ -49,7 +49,7 @@ try {
         $upd = $pdo->prepare('UPDATE Users SET PasswordHash = :hash WHERE UserID = :id');
         $upd->execute([
             'hash' => password_hash($password, PASSWORD_DEFAULT),
-            'id'   => $user['UserID'],
+            'id' => $user['UserID'],
         ]);
     }
 } catch (PDOException $e) {
@@ -58,7 +58,8 @@ try {
     exit('Something went wrong. Please try again.');
 }
 
-session_regenerate_id(true);                           // prevents session fixation
+session_regenerate_id(true);
+unset($_SESSION['csrf_token']);                // prevents session fixation
 $_SESSION['user_id'] = (int) $user['UserID'];
 
 header('Location: create-wishlist.php');
