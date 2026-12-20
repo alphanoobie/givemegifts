@@ -39,6 +39,27 @@ require __DIR__ . '/../includes/header.php';
 <h1><?= e($wedding['Title']) ?></h1>
 <p>Wedding date: <?= e($wedding['WeddingDate']) ?></p>
 
+<h2>Share with guests</h2>
+<p>Send this link to your guests. Anyone who has it can view your wishlist.</p>
+
+<input type="text" id="guest-link" size="50" readonly
+       value="<?= e(guestUrl($wedding['InviteToken'])) ?>">
+<button type="button" id="copy-link">Copy link</button>
+<span id="copy-status" aria-live="polite"></span>
+
+<script>
+document.getElementById('copy-link').addEventListener('click', function () {
+  var input  = document.getElementById('guest-link');
+  var status = document.getElementById('copy-status');
+  navigator.clipboard.writeText(input.value).then(function () {
+    status.textContent = ' Copied!';
+  }).catch(function () {
+    input.select();
+    status.textContent = ' Press Ctrl+C to copy.';
+  });
+});
+</script>
+
 <?php if ($message): ?>
   <p class="notice"><?= e($message) ?></p>
 <?php endif; ?>
