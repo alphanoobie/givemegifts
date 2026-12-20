@@ -8,27 +8,27 @@ requireLogin();
 $userId = currentUserId();
 
 try {
-    $wedding = getWeddingForUser($pdo, $userId);
-    if ($wedding === null) {
-        header('Location: create-wishlist.php');
-        exit;
-    }
-    $items              = listItemsForUser($pdo, $userId);
-    $totals             = getTotalsForUser($pdo, $userId);
-    $contributorsByItem = listContributorsForUser($pdo, $userId);
+  $wedding = getWeddingForUser($pdo, $userId);
+  if ($wedding === null) {
+    header('Location: create-wishlist.php');
+    exit;
+  }
+  $items = listItemsForUser($pdo, $userId);
+  $totals = getTotalsForUser($pdo, $userId);
+  $contributorsByItem = listContributorsForUser($pdo, $userId);
 } catch (PDOException $e) {
-    error_log($e->getMessage());
-    http_response_code(500);
-    exit('Something went wrong. Please try again.');
+  error_log($e->getMessage());
+  http_response_code(500);
+  exit('Something went wrong. Please try again.');
 }
 
 // One-time messages
 $message = $_SESSION['flash_message'] ?? null;
 unset($_SESSION['flash_message']);
-$flash  = $_SESSION['item_flash'] ?? [];
+$flash = $_SESSION['item_flash'] ?? [];
 unset($_SESSION['item_flash']);
 $errors = $flash['errors'] ?? [];
-$old    = $flash['old'] ?? [];
+$old = $flash['old'] ?? [];
 
 $totalPercent = fundedPercent($totals['raised'], $totals['goal']);
 
@@ -50,12 +50,12 @@ require __DIR__ . '/../includes/header.php';
   <ul>
     <?php foreach ($items as $item): ?>
       <?php
-        $raised   = (int) $item['RaisedCents'];
-        $goal     = (int) $item['GoalCents'];
-        $paidBy   = (int) $item['ContributorCount'];
-        $percent  = fundedPercent($raised, $goal);
-        $barValue = min(100, $percent);
-        $guests   = $contributorsByItem[(int) $item['ItemID']] ?? [];
+      $raised = (int) $item['RaisedCents'];
+      $goal = (int) $item['GoalCents'];
+      $paidBy = (int) $item['ContributorCount'];
+      $percent = fundedPercent($raised, $goal);
+      $barValue = min(100, $percent);
+      $guests = $contributorsByItem[(int) $item['ItemID']] ?? [];
       ?>
       <li>
         <strong><?= e($item['Title']) ?></strong>
@@ -64,10 +64,10 @@ require __DIR__ . '/../includes/header.php';
         <?php endif; ?>
         <br>
         <progress max="100" value="<?= $barValue ?>"
-                  aria-label="Funding progress for <?= e($item['Title']) ?>"><?= $percent ?>%</progress>
+          aria-label="Funding progress for <?= e($item['Title']) ?>"><?= $percent ?>%</progress>
         <span>
           <?= e(formatMoney($raised)) ?> of <?= e(formatMoney($goal)) ?> (<?= $percent ?>%)
-          &middot; <?= $paidBy ?> <?= $paidBy === 1 ? 'contributor' : 'contributors' ?>
+          &middot; <?= $paidBy ?>     <?= $paidBy === 1 ? 'contributor' : 'contributors' ?>
         </span>
 
         <?php if ($guests): ?>
@@ -88,13 +88,15 @@ require __DIR__ . '/../includes/header.php';
 
         <?php if ((int) $item['ContributionCount'] === 0): ?>
           <form action="delete_item.php" method="post" style="display:inline"
-                onsubmit="return confirm('Delete this item permanently?');">
+            onsubmit="return confirm('Delete this item permanently?');">
+            <? csrfField() ?>
             <input type="hidden" name="item" value="<?= (int) $item['ItemID'] ?>">
             <button type="submit">Delete</button>
           </form>
         <?php else: ?>
           <form action="archive_item.php" method="post" style="display:inline"
-                onsubmit="return confirm('Archive this item? It will be hidden from the list.');">
+            onsubmit="return confirm('Archive this item? It will be hidden from the list.');">
+            <? csrfField() ?>
             <input type="hidden" name="item" value="<?= (int) $item['ItemID'] ?>">
             <button type="submit">Archive</button>
           </form>
@@ -122,16 +124,15 @@ require __DIR__ . '/../includes/header.php';
 
 <form action="add_item.php" method="post">
   <label for="item_name">Item name</label>
-  <input type="text" id="item_name" name="item_name" maxlength="150"
-         required value="<?= e($old['item_name'] ?? '') ?>">
+  <input type="text" id="item_name" name="item_name" maxlength="150" required value="<?= e($old['item_name'] ?? '') ?>">
 
   <label for="item_description">Description</label>
   <textarea id="item_description" name="item_description" rows="3"
-            maxlength="1000"><?= e($old['item_description'] ?? '') ?></textarea>
+    maxlength="1000"><?= e($old['item_description'] ?? '') ?></textarea>
 
   <label for="goal_amount">Goal amount (AUD)</label>
-  <input type="number" id="goal_amount" name="goal_amount" min="0.01" step="0.01"
-         required value="<?= e($old['goal_amount'] ?? '') ?>">
+  <input type="number" id="goal_amount" name="goal_amount" min="0.01" step="0.01" required
+    value="<?= e($old['goal_amount'] ?? '') ?>">
 
   <button type="submit">Add item</button>
 </form>

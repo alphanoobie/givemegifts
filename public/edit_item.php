@@ -38,9 +38,9 @@ if ($item === null) {
 // Form values start from the database
 $errors = [];
 $form = [
-    'item_name'        => $item['Title'],
+    'item_name' => $item['Title'],
     'item_description' => $item['Description'] ?? '',
-    'goal_amount'      => centsToInput((int) $item['GoalCents']),
+    'goal_amount' => centsToInput((int) $item['GoalCents']),
 ];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -49,7 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($result['errors']) {
         $errors = $result['errors'];
-        $form   = $result['old'];            // keep what the user typed
+        $form = $result['old'];            // keep what the user typed
     } else {
         try {
             updateItemForUser(
@@ -79,28 +79,28 @@ require __DIR__ . '/../includes/header.php';
 <h1>Edit item</h1>
 
 <?php if ($errors): ?>
-  <ul class="errors">
-    <?php foreach ($errors as $error): ?>
-      <li><?= e($error) ?></li>
-    <?php endforeach; ?>
-  </ul>
+    <ul class="errors">
+        <?php foreach ($errors as $error): ?>
+            <li><?= e($error) ?></li>
+        <?php endforeach; ?>
+    </ul>
 <?php endif; ?>
 
 <form action="edit_item.php?id=<?= (int) $itemId ?>" method="post">
-  <label for="item_name">Item name</label>
-  <input type="text" id="item_name" name="item_name" maxlength="150"
-         required value="<?= e($form['item_name']) ?>">
+    <? csrfField() ?>
+    <label for="item_name">Item name</label>
+    <input type="text" id="item_name" name="item_name" maxlength="150" required value="<?= e($form['item_name']) ?>">
 
-  <label for="item_description">Description</label>
-  <textarea id="item_description" name="item_description" rows="3"
-            maxlength="1000"><?= e($form['item_description']) ?></textarea>
+    <label for="item_description">Description</label>
+    <textarea id="item_description" name="item_description" rows="3"
+        maxlength="1000"><?= e($form['item_description']) ?></textarea>
 
-  <label for="goal_amount">Goal amount (AUD)</label>
-  <input type="number" id="goal_amount" name="goal_amount" min="0.01" step="0.01"
-         required value="<?= e($form['goal_amount']) ?>">
+    <label for="goal_amount">Goal amount (AUD)</label>
+    <input type="number" id="goal_amount" name="goal_amount" min="0.01" step="0.01" required
+        value="<?= e($form['goal_amount']) ?>">
 
-  <button type="submit">Save changes</button>
-  <a href="wishlist.php">Cancel</a>
+    <button type="submit">Save changes</button>
+    <a href="wishlist.php">Cancel</a>
 </form>
 
 <?php require __DIR__ . '/../includes/footer.php'; ?>
