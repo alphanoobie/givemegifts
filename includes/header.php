@@ -18,6 +18,12 @@ $pageTitle = $pageTitle ?? 'My Site';
       <a href="/about.php">About</a>
       <a href="/create-wishlist.php">Create Wishlist</a>
       <a href="/wishlist.php">Wishlist</a>
+      <?php if (!empty($_SESSION['user_id'])): ?>
+        <form action="handle_logout.php" method="post" style="display:inline">
+          <?= csrfField() ?>
+          <button type="submit">Log out</button>
+        </form>
+      <?php endif; ?>
     </nav>
   </header>
   <main>
