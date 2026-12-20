@@ -11,7 +11,7 @@ function getWeddingByToken(PDO $pdo, string $token)
 }
 ;
 
-function listGuestNames(PDO $pdo, int $weddingId): array
+function listGuestITEMS(PDO $pdo, int $weddingId): array
 {
     $stmt = $pdo->prepare("
         SELECT i.ItemID, i.Title, i.Description, i.GoalCents,
