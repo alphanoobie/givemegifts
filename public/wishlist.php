@@ -89,14 +89,14 @@ require __DIR__ . '/../includes/header.php';
         <?php if ((int) $item['ContributionCount'] === 0): ?>
           <form action="delete_item.php" method="post" style="display:inline"
             onsubmit="return confirm('Delete this item permanently?');">
-            <? csrfField() ?>
+            <?= csrfField() ?>
             <input type="hidden" name="item" value="<?= (int) $item['ItemID'] ?>">
             <button type="submit">Delete</button>
           </form>
         <?php else: ?>
           <form action="archive_item.php" method="post" style="display:inline"
             onsubmit="return confirm('Archive this item? It will be hidden from the list.');">
-            <? csrfField() ?>
+            <?= csrfField() ?>
             <input type="hidden" name="item" value="<?= (int) $item['ItemID'] ?>">
             <button type="submit">Archive</button>
           </form>
@@ -123,6 +123,8 @@ require __DIR__ . '/../includes/header.php';
 <?php endif; ?>
 
 <form action="add_item.php" method="post">
+  <?= csrfField() ?>
+
   <label for="item_name">Item name</label>
   <input type="text" id="item_name" name="item_name" maxlength="150" required value="<?= e($old['item_name'] ?? '') ?>">
 

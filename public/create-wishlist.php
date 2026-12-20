@@ -37,7 +37,7 @@ require __DIR__ . "/../includes/header.php";
 
 
 <form action="create.php" method="post">
-  <? csrfField() ?>
+  <?= csrfField() ?>
 
   <fieldset>
     <legend>The couple</legend>

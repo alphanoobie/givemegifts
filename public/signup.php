@@ -28,8 +28,7 @@ require __DIR__ . '/../includes/header.php';
 <?php endif; ?>
 
 <form action="handle_signup.php" method="post">
-    <!-- Build 4: <?= '' /* csrfField() goes here */ ?> -->
-    <? csrfField() ?>
+    <?= csrfField() ?>
 
     <label for="firstName">First name</label>
     <input type="text" id="firstName" name="firstName" maxlength="100" autocomplete="given-name" required

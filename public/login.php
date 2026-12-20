@@ -28,8 +28,7 @@ require __DIR__ . '/../includes/header.php';
 <?php endif; ?>
 
 <form action="handle_login.php" method="post">
-  <!-- Build 4: replace this comment with <?= '' /* csrfField() */ ?> -->
-  <? csrfField() ?>
+  <?= csrfField() ?>
 
   <label for="email">Email</label>
   <input type="email" id="email" name="email" maxlength="255" autocomplete="email" required

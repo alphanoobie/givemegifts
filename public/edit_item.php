@@ -87,7 +87,7 @@ require __DIR__ . '/../includes/header.php';
 <?php endif; ?>
 
 <form action="edit_item.php?id=<?= (int) $itemId ?>" method="post">
-    <? csrfField() ?>
+    <?= csrfField() ?>
     <label for="item_name">Item name</label>
     <input type="text" id="item_name" name="item_name" maxlength="150" required value="<?= e($form['item_name']) ?>">
 
