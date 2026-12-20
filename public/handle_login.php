@@ -7,6 +7,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 // Build 4 will add verifyCsrf() here
+verifyCsrf();
 
 // Any valid bcrypt hash. Verifying against it when the email is unknown keeps the
 // response time similar, so timing does not reveal which emails have accounts.

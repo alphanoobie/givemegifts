@@ -12,6 +12,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 // Build 4: verifyCsrf();
+verifyCsrf();
 
 // Hiding the form is not enough: someone can POST here directly
 if (getWeddingForUser($pdo, $userId) !== null) {

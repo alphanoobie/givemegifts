@@ -7,6 +7,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 // Build 4 will add verifyCsrf() here
+verifyCsrf();
 
 // 1. Collect
 $old = [

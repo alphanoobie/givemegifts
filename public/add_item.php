@@ -11,6 +11,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 // Build 4: verifyCsrf();
+verifyCsrf();
 
 $result = validate_item($_POST);
 

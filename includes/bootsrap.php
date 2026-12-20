@@ -19,6 +19,8 @@ function e(?string $value): string
     return htmlspecialchars($value ?? '', ENT_QUOTES, 'UTF-8');
 }
 
+require_once __DIR__.'/csrf.php';
+
 function formatMoney(int $cent): string
 {
     return number_format($cent / 100, 2, '.', '');
