@@ -42,3 +42,13 @@ function fundedPercent(int $raisedCents, int $goalCents): int
     }
     return intdiv($raisedCents * 100, $goalCents);
 }
+
+function moneyToCents(string $input): ?int
+{
+    $input = trim($input);
+    if (!preg_match('/^\d{1,6}(\.\d{1,2})?$/D', $input)) {
+        return null;                                   // not a valid amount
+    }
+    [$dollars, $cents] = array_pad(explode('.', $input, 2), 2, '');
+    return (int) $dollars * 100 + (int) str_pad($cents, 2, '0');
+}
