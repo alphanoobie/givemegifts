@@ -44,7 +44,7 @@ function getGuestTotals(PDO $pdo, int $weddingId): array
     $row = $stmt->fetch();
 
     return [
-        'goal'   => (int) ($row['TotalGoalCents'] ?? 0),
+        'goal' => (int) ($row['TotalGoalCents'] ?? 0),
         'raised' => (int) ($row['TotalRaisedCents'] ?? 0),
     ];
 }
@@ -68,4 +68,17 @@ function listGuestContributors(PDO $pdo, int $weddingId): array
         $byItem[(int) $row['ItemID']][] = $row;
     }
     return $byItem;
+}
+;
+
+function getGuestItem(PDO $pdo, int $weddingId, int $itemId): ?array
+{
+    $stmt = $pdo->prepare("
+    SELECT ItemID, Title 
+    FROM WishlistItems 
+    WHERE ItemID = :item AND WeddingID = :wedding AND ArchivedAt IS NULL
+    ");
+    $stmt->execute(['item' => $itemId, 'wedding' => $weddingId]);
+    $item = $stmt->fetch();
+    return $item === false ? null : $item;
 }
