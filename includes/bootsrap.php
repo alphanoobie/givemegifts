@@ -12,6 +12,7 @@ session_set_cookie_params(
 ini_set('session.use_strict_mode', 1);
 ini_set('display_errors', '1');
 error_reporting(E_ALL);
+ini_set('error_log', __DIR__ . '/../logs/php-error.log');
 session_start();
 
 function e(?string $value): string
