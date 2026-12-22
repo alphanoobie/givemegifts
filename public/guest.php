@@ -50,6 +50,7 @@ unset($_SESSION['contribute_flash']);
 $flashItem = (int) ($flash['item'] ?? 0);
 
 $notice = $_SESSION['guest_notice'] ?? null;
+$cancelled = ($_GET['cancelled'] ?? '') === '1';
 unset($_SESSION['guest_notice']);
 
 $pageTitle = $wedding['Title'];
@@ -62,6 +63,10 @@ require __DIR__ . '/../includes/header.php';
   <p class="notice">
     <?= e($notice) ?>
   </p>
+<?php endif; ?>
+
+<?php if ($cancelled): ?>
+  <p class="notice">Payment cancelled. Nothing was charged.</p>
 <?php endif; ?>
 
 <p><?= e(date('j F Y', strtotime($wedding['WeddingDate']))) ?></p>
@@ -147,20 +152,20 @@ require __DIR__ . '/../includes/header.php';
 </p>
 
 <script>
-document.querySelectorAll('form[action="contribute.php"]').forEach(function (form) {
-  var button = form.querySelector('button[type="submit"]');
-  form.addEventListener('submit', function () {
-    button.disabled = true;
-    button.textContent = 'Redirecting to payment...';
+  document.querySelectorAll('form[action="contribute.php"]').forEach(function (form) {
+    var button = form.querySelector('button[type="submit"]');
+    form.addEventListener('submit', function () {
+      button.disabled = true;
+      button.textContent = 'Redirecting to payment...';
+    });
+    // Coming back from Stripe with the Back button restores the old page state
+    window.addEventListener('pageshow', function (event) {
+      if (event.persisted) {
+        button.disabled = false;
+        button.textContent = 'Continue to payment';
+      }
+    });
   });
-  // Coming back from Stripe with the Back button restores the old page state
-  window.addEventListener('pageshow', function (event) {
-    if (event.persisted) {
-      button.disabled = false;
-      button.textContent = 'Continue to payment';
-    }
-  });
-});
 </script>
 
 <?php require __DIR__ . '/../includes/footer.php'; ?>
