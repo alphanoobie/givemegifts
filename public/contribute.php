@@ -25,7 +25,7 @@ if (!is_string($token) || !preg_match('/^[0-9a-f]{32}$/D', $token) || $itemId ==
 
 try {
     $wedding = getWeddingByToken($pdo, $token);
-    $item = $wedding === null ? null : getGuestItem($pdo, (int) $wedding['weddingID'], $itemId);
+    $item = $wedding === null ? null : getGuestItem($pdo, (int) $wedding['WeddingID'], $itemId);
 } catch (PDOException $e) {
     error_log($e->getMessage());
     http_response_code(500);
@@ -49,3 +49,7 @@ if($result['errors']){
     header('Location:'.$backUrl);
     exit;
 }
+
+$_SESSION['guest_notice'] = 'Looks good. Payment gets wired up in Build 2.';
+header('Location: ' . $backUrl);
+exit;
