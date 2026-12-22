@@ -1,5 +1,7 @@
 <?php
 
+use Stripe\Exception\SignatureVerificationException;
+
 ini_set('display_errors', 0);
 ini_set('log_errors', 1);
 ini_set('error_log', __DIR__ . '/../logs/php-error.log');
@@ -85,3 +87,61 @@ function handleExpired(PDO $pdo, int $contributionId, string $sessionId): string
     return $stmt->rowCount() === 1 ? 'updated:dailed' : 'already processed or not pending ';
 }
 
+// --------------------------------------------------------------
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    respond(405);
+}
+
+$secret = env('STRIPE_WEBHOOK_SECRET');
+
+if ($secret === null || $secret === '') {
+    error_log('STRIPE_WEBHOOK_SECRET is not set');
+    stripeLog('-', '-', 'error: webhook secret missing');
+    respond(500);
+}
+
+$payload = (string) file_get_contents('php://input');
+$sig = $_SERVER['HTTP_STRIPE_SIGNATURE'] ?? '';
+
+try {
+    $event = \Stripe\Webhook::constructEvent($payload, $sig, $secret);
+} catch (\UnexpectedValueException | \Stripe\Exception\SignatureVerificationException $e) {
+    stripeLog('-', '-', 'rejected: ' . ($e instanceof \UnexpectedValueException ? 'bad payload' : 'bad signature'));
+    respond(400);
+}
+
+$type = (string) $event->type;
+
+if (!in_array($type, ['checkout.session.completed', 'checkout.session.expired'], true)) {
+    stripeLog($event->id, $type, 'ignored: event type not handled');
+    respond(200);
+}
+
+$session = $event->data->object;
+$sessionId = (string) ($session->id ?? '');
+$meta = isset($session->metadata) ? $session->metadata->toArray() : [];
+$contributionId = filter_var(
+    $meta['contribution_id'] ?? null,
+    FILTER_VALIDATE_INT,
+    ['options' => ['min_range' => 1]]
+);
+
+if ($contributionId === false || $sessionId === '') {
+    stripeLog($event->id, $type, 'ignored: no contribution_id in metadata');
+    respond(200);
+}
+
+
+try {
+    $outcome = $type === 'checkout.session.completed'
+        ? handleCompleted($pdo, $session, $contributionId, $sessionId)
+        : handleExpired($pdo, $contributionId, $sessionId);
+} catch (PDOException $e) {
+    error_log('Webhook database error: ' . $e->getMessage());
+    stripeLog($event->id, $type, 'error: database failure, Stripe will retry');
+    respond(500);                                    // a 5xx makes Stripe try again later
+}
+
+stripeLog($event->id, $type, $outcome);
+respond(200, 'ok');
