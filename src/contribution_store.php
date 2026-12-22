@@ -32,11 +32,14 @@ function setContributionSession(PDO $pdo, int $contributionId, string $sessionId
 
 function markContributionFailed(PDO $pdo, int $contributionId): void
 {
-    $stmt = $pdo->prepare("
-        UPDATE Contributions SET Status = 'failed
-        WHERE ContributionID = :id AND Status = 'pending'
-    ");
-
-    $stmt->execute(["id" => $contributionId]);
+    $stmt = $pdo->prepare(
+        'UPDATE Contributions SET Status = :failed
+         WHERE ContributionID = :id AND Status = :pending'
+    );
+    $stmt->execute([
+        'failed'  => 'failed',
+        'pending' => 'pending',
+        'id'      => $contributionId,
+    ]);
 }
 
