@@ -1,6 +1,6 @@
 <?php
 
-function validateContribution(array $input): array
+function validate_contribution(array $input): array
 {
     $field = static fn(string $key): string => is_string($input[$key] ?? null) ? trim($input[$key]) : '';
 
