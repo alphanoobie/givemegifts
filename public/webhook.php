@@ -17,7 +17,7 @@ function stripeLog(string $eventId, string $type, string $outcome)
         mkdir($dir, 0777, true);
     }
     $line = sprintf("%s %s %s %s\n", date('Y-m-d H:i:s'), $eventId, $type, $outcome);
-    file_put_contents($dir . 'stripe.log', $line, FILE_APPEND | LOCK_EX);
+    file_put_contents($dir . '/stripe.log', $line, FILE_APPEND | LOCK_EX);
 }
 
 function respond(int $code, string $body = ''): void
