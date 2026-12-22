@@ -146,4 +146,21 @@ require __DIR__ . '/../includes/header.php';
   raised of <?= e(formatMoney($totals['goal'])) ?> (<?= $totalPercent ?>%)
 </p>
 
+<script>
+document.querySelectorAll('form[action="contribute.php"]').forEach(function (form) {
+  var button = form.querySelector('button[type="submit"]');
+  form.addEventListener('submit', function () {
+    button.disabled = true;
+    button.textContent = 'Redirecting to payment...';
+  });
+  // Coming back from Stripe with the Back button restores the old page state
+  window.addEventListener('pageshow', function (event) {
+    if (event.persisted) {
+      button.disabled = false;
+      button.textContent = 'Continue to payment';
+    }
+  });
+});
+</script>
+
 <?php require __DIR__ . '/../includes/footer.php'; ?>
