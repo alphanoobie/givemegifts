@@ -68,7 +68,7 @@ function handleCompleted(PDO $pdo, \Stripe\StripeObject $session, int $contribut
         return 'updatedd:paid';
     }
 
-    $stmt = $pdo->prepare('SELECT Status FROM COntributions WHERE ContributionID = :id');
+    $stmt = $pdo->prepare('SELECT Status FROM Contributions WHERE ContributionID = :id');
     $stmt->execute(['id' => $contributionId]);
     $status = $stmt->fetchColumn();
 
