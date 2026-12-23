@@ -1,3 +1,5 @@
 logs/
 .env
 vendor
+public/uploads/*
+!public/uploads/.gitkeep
