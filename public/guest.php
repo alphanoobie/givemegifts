@@ -89,6 +89,13 @@ require __DIR__ . '/../includes/header.php';
       $old = $mine ? ($flash['old'] ?? []) : [];
       ?>
       <li>
+
+        <!-- image -->
+        <?php $img = imageUrl($item['ImagePath'] ?? null); ?>
+        <?php if ($img): ?>
+          <img class="item-image" src="<?= e($img) ?>" alt="Photo of <?= e($item['Title']) ?>" loading="lazy">
+        <?php endif; ?>
+        <!-- ---------------- -->
         <strong><?= e($item['Title']) ?></strong>
         <?php if (!empty($item['Description'])): ?>
           <br><?= e($item['Description']) ?>

@@ -42,22 +42,21 @@ require __DIR__ . '/../includes/header.php';
 <h2>Share with guests</h2>
 <p>Send this link to your guests. Anyone who has it can view your wishlist.</p>
 
-<input type="text" id="guest-link" size="50" readonly
-       value="<?= e(guestUrl($wedding['InviteToken'])) ?>">
+<input type="text" id="guest-link" size="50" readonly value="<?= e(guestUrl($wedding['InviteToken'])) ?>">
 <button type="button" id="copy-link">Copy link</button>
 <span id="copy-status" aria-live="polite"></span>
 
 <script>
-document.getElementById('copy-link').addEventListener('click', function () {
-  var input  = document.getElementById('guest-link');
-  var status = document.getElementById('copy-status');
-  navigator.clipboard.writeText(input.value).then(function () {
-    status.textContent = ' Copied!';
-  }).catch(function () {
-    input.select();
-    status.textContent = ' Press Ctrl+C to copy.';
+  document.getElementById('copy-link').addEventListener('click', function () {
+    var input = document.getElementById('guest-link');
+    var status = document.getElementById('copy-status');
+    navigator.clipboard.writeText(input.value).then(function () {
+      status.textContent = ' Copied!';
+    }).catch(function () {
+      input.select();
+      status.textContent = ' Press Ctrl+C to copy.';
+    });
   });
-});
 </script>
 
 <?php if ($message): ?>
@@ -79,6 +78,12 @@ document.getElementById('copy-link').addEventListener('click', function () {
       $guests = $contributorsByItem[(int) $item['ItemID']] ?? [];
       ?>
       <li>
+        <!-- image -->
+        <?php $img = imageUrl($item['ImagePath'] ?? null); ?>
+        <?php if ($img): ?>
+          <img class="item-image" src="<?= e($img) ?>" alt="Photo of <?= e($item['Title']) ?>" loading="lazy">
+        <?php endif; ?>
+        <!-- --------------- -->
         <strong><?= e($item['Title']) ?></strong>
         <?php if (!empty($item['Description'])): ?>
           <br><?= e($item['Description']) ?>
@@ -156,6 +161,9 @@ document.getElementById('copy-link').addEventListener('click', function () {
   <label for="goal_amount">Goal amount (AUD)</label>
   <input type="number" id="goal_amount" name="goal_amount" min="0.01" step="0.01" required
     value="<?= e($old['goal_amount'] ?? '') ?>">
+
+  <label for="image">Image (optional; JPEG, PNG or WebP, max 3 MB)</label>
+  <input type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp">
 
   <button type="submit">Add item</button>
 </form>
