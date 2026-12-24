@@ -94,7 +94,7 @@ function updateItemForUser(
         'description' => $description,
         'goal' => $goalCents,
         'replace' => $replaceImage ? 1 : 0,
-        'image' => $imagePath
+        'image' => $imagePath,
         'item' => $itemId,
         'owner' => $userId,
         'partner' => $userId,
