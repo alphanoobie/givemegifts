@@ -5,7 +5,7 @@
 function listItemsForUser(PDO $pdo, int $userId): array
 {
     $stmt = $pdo->prepare(
-        "SELECT i.ItemID, i.Title, i.Description, i.GoalCents, i.ImagePath
+        "SELECT i.ItemID, i.Title, i.Description, i.GoalCents, i.ImagePath,
                 COALESCE(SUM(CASE WHEN c.Status = 'paid' THEN c.AmountCents END), 0) AS RaisedCents,
                 COUNT(CASE WHEN c.Status = 'paid' THEN c.ContributionID END) AS ContributorCount,
                 COUNT(c.ContributionID) AS ContributionCount
