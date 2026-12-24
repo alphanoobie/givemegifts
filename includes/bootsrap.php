@@ -22,6 +22,7 @@ function e(?string $value): string
 
 require_once __DIR__ . '/csrf.php';
 require_once __DIR__ . '/config.php';
+require_once __DIR__.'/uploads.php';
 
 function formatMoney(int $cent): string
 {
