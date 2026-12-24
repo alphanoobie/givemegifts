@@ -5,7 +5,7 @@
 function listItemsForUser(PDO $pdo, int $userId): array
 {
     $stmt = $pdo->prepare(
-        "SELECT i.ItemID, i.Title, i.Description, i.GoalCents,
+        "SELECT i.ItemID, i.Title, i.Description, i.GoalCents, i.ImagePath
                 COALESCE(SUM(CASE WHEN c.Status = 'paid' THEN c.AmountCents END), 0) AS RaisedCents,
                 COUNT(CASE WHEN c.Status = 'paid' THEN c.ContributionID END) AS ContributorCount,
                 COUNT(c.ContributionID) AS ContributionCount
@@ -24,7 +24,7 @@ function listItemsForUser(PDO $pdo, int $userId): array
 function getItemForUser(PDO $pdo, int $userId, int $itemId): ?array
 {
     $stmt = $pdo->prepare(
-        'SELECT i.ItemID, i.WeddingID, i.Title, i.Description, i.GoalCents
+        'SELECT i.ItemID, i.WeddingID, i.Title, i.Description, i.GoalCents, i.ImagePath
          FROM WishlistItems i
          JOIN Weddings w ON w.WeddingID = i.WeddingID
          WHERE i.ItemID = :item
@@ -40,11 +40,16 @@ function getItemForUser(PDO $pdo, int $userId, int $itemId): ?array
 // Adds to the user's own wedding, so no wedding ID comes from the request.
 // Returns false when the user has no wedding.
 function addItemForUser(
-    PDO $pdo, int $userId, string $title, ?string $description, int $goalCents
+    PDO $pdo,
+    int $userId,
+    string $title,
+    ?string $description,
+    int $goalCents,
+    ?string $imagePath = null
 ): bool {
     $stmt = $pdo->prepare(
-        'INSERT INTO WishlistItems (WeddingID, Title, Description, GoalCents, SortOrder)
-         SELECT w.WeddingID, :title, :description, :goal,
+        'INSERT INTO WishlistItems (WeddingID, Title, Description, GoalCents, ImagePath, SortOrder)
+         SELECT w.WeddingID, :title, :description, :goal, :image,
                 COALESCE((SELECT MAX(x.SortOrder) FROM WishlistItems x
                           WHERE x.WeddingID = w.WeddingID), 0) + 1
          FROM Weddings w
@@ -53,8 +58,12 @@ function addItemForUser(
          LIMIT 1'
     );
     $stmt->execute([
-        'title' => $title, 'description' => $description, 'goal' => $goalCents,
-        'owner' => $userId, 'partner' => $userId,
+        'title' => $title,
+        'description' => $description,
+        'goal' => $goalCents,
+        'image' => $imagePath,
+        'owner' => $userId,
+        'partner' => $userId,
     ]);
     return $stmt->rowCount() === 1;
 }
@@ -62,19 +71,33 @@ function addItemForUser(
 // The caller has already fetched the item with getItemForUser(), so a 0 row
 // count (nothing changed) is not an error. The ownership join still guards the write.
 function updateItemForUser(
-    PDO $pdo, int $userId, int $itemId, string $title, ?string $description, int $goalCents
+    PDO $pdo,
+    int $userId,
+    int $itemId,
+    string $title,
+    ?string $description,
+    int $goalCents,
+    ?string $imagePath,
+    bool $replaceImage
 ): void {
     $stmt = $pdo->prepare(
         'UPDATE WishlistItems i
          JOIN Weddings w ON w.WeddingID = i.WeddingID
          SET i.Title = :title, i.Description = :description, i.GoalCents = :goal
+         i.ImagePath = IF(:replace = 1, :image, i.ImagePath)
          WHERE i.ItemID = :item
            AND (w.OwnerID = :owner OR w.PartnerID = :partner)
            AND i.ArchivedAt IS NULL'
     );
     $stmt->execute([
-        'title' => $title, 'description' => $description, 'goal' => $goalCents,
-        'item' => $itemId, 'owner' => $userId, 'partner' => $userId,
+        'title' => $title,
+        'description' => $description,
+        'goal' => $goalCents,
+        'replace' => $replaceImage ? 1 : 0,
+        'image' => $imagePath
+        'item' => $itemId,
+        'owner' => $userId,
+        'partner' => $userId,
     ]);
 }
 
@@ -126,7 +149,7 @@ function getTotalsForUser(PDO $pdo, int $userId): array
     $row = $stmt->fetch();
 
     return [
-        'goal'   => (int) ($row['TotalGoalCents'] ?? 0),
+        'goal' => (int) ($row['TotalGoalCents'] ?? 0),
         'raised' => (int) ($row['TotalRaisedCents'] ?? 0),
     ];
 }
