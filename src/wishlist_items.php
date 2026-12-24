@@ -83,7 +83,7 @@ function updateItemForUser(
     $stmt = $pdo->prepare(
         'UPDATE WishlistItems i
          JOIN Weddings w ON w.WeddingID = i.WeddingID
-         SET i.Title = :title, i.Description = :description, i.GoalCents = :goal
+         SET i.Title = :title, i.Description = :description, i.GoalCents = :goal,
          i.ImagePath = IF(:replace = 1, :image, i.ImagePath)
          WHERE i.ItemID = :item
            AND (w.OwnerID = :owner OR w.PartnerID = :partner)
