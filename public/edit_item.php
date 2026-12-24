@@ -44,31 +44,59 @@ $form = [
 ];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    // Build 4: verifyCsrf();
-    $result = validate_item($_POST);
 
-    if ($result['errors']) {
-        $errors = $result['errors'];
-        $form = $result['old'];            // keep what the user typed
+    if (postTooLarge()) {
+        $errors = ['That upload is too large. Images can be up to 3 MB.'];
     } else {
-        try {
-            updateItemForUser(
-                $pdo,
-                $userId,
-                $itemId,
-                $result['item']['name'],
-                $result['item']['description'] === '' ? null : $result['item']['description'],
-                $result['item']['goal_cents']
-            );
-        } catch (PDOException $e) {
-            error_log($e->getMessage());
-            http_response_code(500);
-            exit('Something went wrong. Please try again.');
+        # code...
+        verifyCsrf();
+        $result = validate_item($_POST);
+        $image = validateImageUpload($_FILES['image'] ?? null);
+
+        $errors = $result['errors'];
+        if ($image['error'] !== null) {
+            $errors[] = $image['error'];
+        }
+        $form = $result['old'];
+
+        $newName = null;
+        $remove = ($_POST['remove_image'] ?? '') === '1';
+
+        if (!$errors && $image['upload'] !== null) {
+            $newName = saveUploadedImage($image['upload']);
+            if ($newName === null) {
+                $errors[] = 'The image could not be processed. Try a different file.';
+            }
         }
 
-        $_SESSION['flash_message'] = 'Item updated.';
-        header('Location: wishlist.php');
-        exit;
+        if (!$errors) {
+            $replace = $newName !== null || $remove;
+            try {
+                updateItemForUser(
+                    $pdo,
+                    $userId,
+                    $itemId,
+                    $result['item']['name'],
+                    $result['item']['description'] === '' ? null : $result['item']['description'],
+                    $result['item']['goal_cents'],
+                    $newName,
+                    $replace
+                );
+            } catch (PDOException $e) {
+                deleteStoredImage($newName);
+                error_log($e->getMessage());
+                http_response_code(500);
+                exit('Something went wrong. Please try again.');
+            }
+
+            if ($replace) {
+                deleteStoredImage($item['ImagePath'] ?? null);
+            }
+
+            $_SESSION['flash_message'] = 'Item updated.';
+            header('Location: wishlist.php');
+            exit;
+        }
     }
 }
 
@@ -99,6 +127,19 @@ require __DIR__ . '/../includes/header.php';
     <input type="number" id="goal_amount" name="goal_amount" min="0.01" step="0.01" required
         value="<?= e($form['goal_amount']) ?>">
 
+
+    <?php $current = imageUrl($item['ImagePath'] ?? null); ?>
+    <?php if ($current): ?>
+        <p>Current image:<br>
+            <img class="item-image" src="<?= e($current) ?>" alt="Photo of <?= e($item['Title']) ?>">
+        </p>
+        <label><input type="checkbox" name="remove_image" value="1"> Remove this image</label><br>
+    <?php endif; ?>
+
+    <label for="image">Replace image (JPEG, PNG or WebP, max 3 MB)</label>
+    <input type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp">
+
+    <button type="submit">Save changes</button>
     <button type="submit">Save changes</button>
     <a href="wishlist.php">Cancel</a>
 </form>

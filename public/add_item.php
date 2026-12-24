@@ -10,15 +10,45 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
     exit;
 }
+
+// An oversized request arrives with $_POST emptied, so the CSRF check below would fail.
+// Say what really happened instead.
+if (postTooLarge()) {
+    $_SESSION['item_flash'] = [
+        'errors' => ['That upload is too large. Images can be up to 3 MB.'],
+        'old' => [],
+    ];
+    header('Location: wishlist.php');
+    exit;
+}
 // Build 4: verifyCsrf();
 verifyCsrf();
 
 $result = validate_item($_POST);
+$image = validateImageUpload($_FILES['image'] ?? null);
 
-if ($result['errors']) {
-    $_SESSION['item_flash'] = ['errors' => $result['errors'], 'old' => $result['old']];
+$errors = $result['errors'];
+if ($image['error'] !== null) {
+    $errors[] = $image['error'];
+}
+
+if ($errors) {
+    $_SESSION['item_flash'] = ['errors' => $errors, 'old' => $result['old']];
     header('Location: wishlist.php');
     exit;
+}
+
+$stored = null;
+if ($image['upload'] !== null) {
+    $stored = saveUploadedImage($image['upload']);
+    if ($stored === null) {
+        $_SESSION['item_flash'] = [
+            'errors' => ['The image could not be processed. Try a different file.'],
+            'old' => $result['old']
+        ];
+        header('Location:wishlist.php');
+        exit;
+    }
 }
 
 try {
@@ -27,15 +57,18 @@ try {
         currentUserId(),
         $result['item']['name'],
         $result['item']['description'] === '' ? null : $result['item']['description'],
-        $result['item']['goal_cents']
+        $result['item']['goal_cents'],
+        $stored
     );
 } catch (PDOException $e) {
+    deleteStoredImage($stored);
     error_log($e->getMessage());
     http_response_code(500);
     exit('Something went wrong. Please try again.');
 }
 
-if (!$added) {                       // the user has no wedding yet
+if (!$added) {    
+    deleteStoredImage($stored);                   // the user has no wedding yet
     header('Location: create-wishlist.php');
     exit;
 }
