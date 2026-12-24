@@ -14,7 +14,7 @@ function getWeddingByToken(PDO $pdo, string $token)
 function listGuestITEMS(PDO $pdo, int $weddingId): array
 {
     $stmt = $pdo->prepare("
-        SELECT i.ItemID, i.Title, i.Description, i.GoalCents, i.ImagePath
+        SELECT i.ItemID, i.Title, i.Description, i.GoalCents, i.ImagePath,
                 COALESCE(SUM(c.AmountCents), 0) AS RaisedCents,
                 COUNT(c.ContributionID) AS ContributorCount
         FROM WishlistItems i
