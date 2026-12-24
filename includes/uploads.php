@@ -57,21 +57,21 @@ function validateImageUpload(?array $file): array
     }
 
     $tmp = $file['tmp_name'];
-    if(!is_uploaded_file($tmp)){
+    if (!is_uploaded_file($tmp)) {
         return $fail('The image upload was not valid');
     }
 
     $size = filesize($tmp);
-    if($size === false || $size === 0){
+    if ($size === false || $size === 0) {
         return $fail('The image file is empty.');
     }
 
-    if($size>IMAGE_MAX_BYTES){
+    if ($size > IMAGE_MAX_BYTES) {
         return $fail('The image is too large(max 3MB).');
     }
 
-    $mime = (new finfo(FILEINFO_MIME_TYPE)-> $file($tmp));
-    if( !isset(IMAGE_TYPES[$mime])){
+    $mime = (new finfo(FILEINFO_MIME_TYPE))->file($tmp);
+    if (!isset(IMAGE_TYPES[$mime])) {
         return $fail('Only JPEG, PNG and WebP images are allowed.');
     }
 
@@ -87,4 +87,62 @@ function validateImageUpload(?array $file): array
     }
 
     return ['error' => null, 'upload' => ['tmp' => $tmp, 'ext' => IMAGE_TYPES[$mime]]];
+}
+
+function saveUploadedImage(array $upload): ?string
+{
+    ini_set('memory_limit', '256m');
+
+    $ext = $upload['ext'];
+    $img = match ($ext) {
+        'jpg' => @imagecreatefromjpeg($upload['tmp']),
+        'png' => @imagecreatefrompng($upload['tmp']),
+        'webp' => function_exists('imagecreatefromwebp') ? @imagecreatefromwebp($upload['tmp']) : false
+    };
+    if ($img === false) {
+        return null;
+    }
+    // Phones store rotation in EXIF, and re-encoding discards EXIF, so apply the rotation first
+    if ($ext === 'jpg' && function_exists('exif_read_data')) {
+        $exif = @exif_read_data($upload['tmp']);
+        $angle = [3 => 180, 6 => -90, 8 => 90][$exif['Orientation'] ?? 1] ?? 0;
+        if ($angle !== 0) {
+            $rotated = imagerotate($img, $angle, 0);
+            if ($rotated !== false) {
+                $img = $rotated;
+            }
+        }
+    }
+
+    if ($ext !== 'jpg') {                              // keep transparency
+        if (!imageistruecolor($img)) {
+            imagepalettetotruecolor($img);
+        }
+        imagealphablending($img, false);
+        imagesavealpha($img, true);
+    }
+
+    $name = bin2hex(random_bytes(16)) . '.' . $ext;
+    $path = uploadsDir() . '/' . $name;
+
+    $ok = match ($ext) {
+        'jpg' => imagejpeg($img, $path, 85),
+        'png' => imagepng($img, $path, 6),
+        'webp' => imagewebp($img, $path, 85),
+    };
+
+    return $ok ? $name : null;
+}
+
+function deleteStoredImage(?string $name): void
+{
+    if ($name !== null && preg_match(IMAGE_NAME_PATTERN, $name)) {
+        @unlink(uploadsDir() . '/' . $name);
+    }
+}
+
+// The URL to print, or null. The pattern check means a bad value in the database can never inject a path.
+function imageUrl(?string $name): ?string
+{
+    return ($name !== null && preg_match(IMAGE_NAME_PATTERN, $name)) ? '/uploads/' . $name : null;
 }
