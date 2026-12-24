@@ -3,6 +3,7 @@ require_once __DIR__ . '/../includes/bootsrap.php';
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../src/wishlist_items.php';
+require_once __DIR__ . '/../includes/uploads.php';
 requireLogin();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -19,7 +20,12 @@ if ($itemId === false) {
 }
 
 try {
+    $item = getItemForUser($pdo, currentUserId(), $itemId);
     $deleted = deleteItemForUser($pdo, currentUserId(), $itemId);
+
+    if ($deleted && $item !== null) {
+        deleteStoredImage($item['ImagePath'] ?? null);
+    }
     $_SESSION['flash_message'] = $deleted ? 'Item deleted.' : 'Item not found.';
 } catch (PDOException $e) {
     if ((int) ($e->errorInfo[1] ?? 0) === 1451) {
