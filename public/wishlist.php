@@ -148,7 +148,7 @@ require __DIR__ . '/../includes/header.php';
   </ul>
 <?php endif; ?>
 
-<form action="add_item.php" method="post">
+<form action="add_item.php" method="post" enctype="multipart/form-data">
   <?= csrfField() ?>
 
   <label for="item_name">Item name</label>
