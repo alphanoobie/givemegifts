@@ -4,10 +4,10 @@ function invitesSentTodayForUser(PDO $pdo, int $userId): int
 {
     $stmt = $pdo->prepare(
         'SELECT COUNT(*) 
-        FROM InviteLog 1
-        JOIN Weddings w ON w.WeddingID = 1.WeddingID
+        FROM InviteLog i
+        JOIN Weddings w ON w.WeddingID = i.WeddingID
         WHERE (w.OwnerID = :owner OR w.PartnerID = :partner)
-        AND 1.SentAt>=(NOW()-INTERVAL 1 DAY)'
+        AND i.SentAt>=(NOW()-INTERVAL 1 DAY)'
     );
     $stmt->execute(['owner' => $userId, 'partner' => $userId]);
     return (int) $stmt->fetchColumn();

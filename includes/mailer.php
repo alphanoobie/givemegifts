@@ -54,7 +54,7 @@ function sendInviteEmails(array $emails, string $weddingTitle, string $link): ar
                 . "If you were not expecting this message, you can ignore it.";
             $mail->send();
 
-            $sent = $email;
+            $sent[] = $email;
             $streak = 0;
 
         } catch (MailException $e) {

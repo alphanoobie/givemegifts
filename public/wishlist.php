@@ -29,6 +29,11 @@ $flash = $_SESSION['item_flash'] ?? [];
 unset($_SESSION['item_flash']);
 $errors = $flash['errors'] ?? [];
 $old = $flash['old'] ?? [];
+// invite errors
+$inviteFlash = $_SESSION['invite_flash'] ?? [];
+unset($_SESSION['invite_flash']);
+$inviteErrors = $inviteFlash['errors'] ?? [];
+$inviteOld = $inviteFlash['old'] ?? [];
 
 $totalPercent = fundedPercent($totals['raised'], $totals['goal']);
 
@@ -58,6 +63,26 @@ require __DIR__ . '/../includes/header.php';
     });
   });
 </script>
+
+<h2 id="invite">Email invitations</h2>
+
+<?php if ($inviteErrors): ?>
+  <ul class="errors">
+    <?php foreach ($inviteErrors as $error): ?>
+      <li>
+        <?= e($error) ?>
+      </li>
+    <?php endforeach; ?>
+  </ul>
+<?php endif; ?>
+
+<form action="send_invites.php" method="post">
+  <?= csrfField() ?>
+  <label for="emails">Guest email addresses (separate with commas, spaces or new lines; up to 50 at a time)</label>
+  <textarea id="emails" name="emails" rows="4" maxlength="10000"
+    required><?= e($inviteOld['emails'] ?? '') ?></textarea>
+  <button type="submit">Send invitations</button>
+</form>
 
 <?php if ($message): ?>
   <p class="notice"><?= e($message) ?></p>
