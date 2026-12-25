@@ -9,6 +9,8 @@ ini_set('error_log', __DIR__ . '/../logs/php-error.log');
 require_once __DIR__ . '/../vendor/autoload.php';
 require_once __DIR__ . '/../includes/config.php';
 require_once __DIR__ . '/../includes/db.php';
+require_once __DIR__ . '/../includes/mailer.php';
+require_once __DIR__ . '/../src/thankyou.php';
 
 function stripeLog(string $eventId, string $type, string $outcome)
 {
@@ -144,4 +146,10 @@ try {
 }
 
 stripeLog($event->id, $type, $outcome);
+
+if ($type === 'checkout.session.completed') {
+    // The status update above has already committed (autocommit), so this runs after it
+    stripeLog($event->id, $type, 'thank-you: ' . thankYouOutcome($pdo, $contributionId));
+}
+
 respond(200, 'ok');
