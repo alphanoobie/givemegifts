@@ -67,6 +67,7 @@ CREATE TABLE
         Message TEXT NULL,
         StripeSessionID VARCHAR(255) NULL UNIQUE,
         Status ENUM ('pending', 'paid', 'failed', 'refunded') NOT NULL DEFAULT 'pending',
+        ThankYouSentAt DATETIME NULL
         CreatedAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
         PRIMARY KEY (ContributionID),
         FOREIGN KEY (ItemID) REFERENCES WishlistItems (ItemID) ON DELETE RESTRICT
