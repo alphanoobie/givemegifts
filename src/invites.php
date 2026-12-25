@@ -13,7 +13,7 @@ function invitesSentTodayForUser(PDO $pdo, int $userId): int
     return (int) $stmt->fetchColumn();
 }
 
-function InviteLogForUser(PDO $pdo, int $userId, string $email): void
+function logInviteForUser(PDO $pdo, int $userId, string $email): void
 {
     $stmt = $pdo->prepare(
         'INSERT INTO InviteLog (WeddingID, Email)
