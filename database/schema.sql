@@ -4,6 +4,8 @@ SET
 
 USE givemegifts;
 
+DROP TABLE IF EXISTS InviteLog;
+
 DROP TABLE IF EXISTS Contributions;
 
 DROP TABLE IF EXISTS WishlistItems;
@@ -67,7 +69,7 @@ CREATE TABLE
         Message TEXT NULL,
         StripeSessionID VARCHAR(255) NULL UNIQUE,
         Status ENUM ('pending', 'paid', 'failed', 'refunded') NOT NULL DEFAULT 'pending',
-        ThankYouSentAt DATETIME NULL
+        ThankYouSentAt DATETIME NULL,
         CreatedAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
         PRIMARY KEY (ContributionID),
         FOREIGN KEY (ItemID) REFERENCES WishlistItems (ItemID) ON DELETE RESTRICT

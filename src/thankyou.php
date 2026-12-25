@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__.'/../includes/helpers.php';
+
 function claimThankYou(PDO $pdo, int $contributionId): bool
 {
     $stmt = $pdo->prepare(
