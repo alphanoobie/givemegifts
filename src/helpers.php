@@ -1,0 +1,22 @@
+<?php
+function e(?string $value): string
+{
+    return htmlspecialchars($value ?? '', ENT_QUOTES, 'UTF-8');
+}
+
+function formatMoney(int $cents): string   { return \App\Money::format($cents); }
+function moneyToCents(string $s): ?int     { return \App\Money::toCents($s); }
+function centsToInput(int $cents): string  { return \App\Money::toInput($cents); }
+function fundedPercent(int $r, int $g): int { return \App\Money::percent($r, $g); }
+
+function redirect(string $to, int $status = 302): never
+{
+    header('Location: ' . $to, true, $status);
+    exit;
+}
+
+function abort(int $status): never
+{
+    \App\View::render('errors/' . $status, [], $status);
+    exit;
+}

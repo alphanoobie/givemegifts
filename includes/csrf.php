@@ -1,30 +1,4 @@
 <?php
-
-function csrfToken(): string
-{
-    if (empty($_SESSION['csrf_token'])) {
-        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-    }
-    ;
-    return $_SESSION['csrf_token'];
-}
-;
-
-function csrfField(): string
-{
-    return '<input type="hidden" name="csrf_token" value="' . e(csrfToken()) . '">';
-}
-;
-
-function verifyCsrf(): void
-{
-    $sent = $_POST['csrf_token'] ?? '';
-    $known = $_SESSION['csrf_token'] ?? '';
-
-    if (!is_string($sent) || $known === '' || !hash_equals($sent, $known)) {
-        http_response_code(403);
-        exit('Invalid CSRF Token');
-    }
-    ;
-}
-;
+// temporary shim, deleted at the end of Stage 4
+function csrfField(): string { return \App\Csrf::field(); }
+function verifyCsrf(): void  { \App\Csrf::verify(); }
