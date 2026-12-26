@@ -3,13 +3,10 @@ require_once __DIR__ . '/bootsrap.php';
 
 function requireLogin(): void
 {
-    if (empty($_SESSION['user_id'])) {
-        header('Location: login.php');
-        exit;
-    }
+    \App\Auth::requireLogin();
 }
 
 function currentUserId(): int
 {
-    return (int) ($_SESSION['user_id'] ?? 0);
+    return \App\Auth::id();
 }
