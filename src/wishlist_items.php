@@ -4,37 +4,13 @@
 
 function listItemsForUser(PDO $pdo, int $userId): array
 {
-    $stmt = $pdo->prepare(
-        "SELECT i.ItemID, i.Title, i.Description, i.GoalCents, i.ImagePath,
-                COALESCE(SUM(CASE WHEN c.Status = 'paid' THEN c.AmountCents END), 0) AS RaisedCents,
-                COUNT(CASE WHEN c.Status = 'paid' THEN c.ContributionID END) AS ContributorCount,
-                COUNT(c.ContributionID) AS ContributionCount
-         FROM WishlistItems i
-         JOIN Weddings w ON w.WeddingID = i.WeddingID
-         LEFT JOIN Contributions c ON c.ItemID = i.ItemID
-         WHERE (w.OwnerID = :owner OR w.PartnerID = :partner)
-           AND i.ArchivedAt IS NULL
-         GROUP BY i.ItemID
-         ORDER BY i.SortOrder, i.ItemID"
-    );
-    $stmt->execute(['owner' => $userId, 'partner' => $userId]);
-    return $stmt->fetchAll();
+    return (new \App\Item($pdo))->listForUser($userId);
 }
 
 function getItemForUser(PDO $pdo, int $userId, int $itemId): ?array
 {
-    $stmt = $pdo->prepare(
-        'SELECT i.ItemID, i.WeddingID, i.Title, i.Description, i.GoalCents, i.ImagePath
-         FROM WishlistItems i
-         JOIN Weddings w ON w.WeddingID = i.WeddingID
-         WHERE i.ItemID = :item
-           AND (w.OwnerID = :owner OR w.PartnerID = :partner)
-           AND i.ArchivedAt IS NULL'
-    );
-    $stmt->execute(['item' => $itemId, 'owner' => $userId, 'partner' => $userId]);
-    $item = $stmt->fetch();
+    return (new \App\Item($pdo))->ForUser($userId, $itemId);
 
-    return $item === false ? null : $item;
 }
 
 // Adds to the user's own wedding, so no wedding ID comes from the request.
@@ -47,25 +23,7 @@ function addItemForUser(
     int $goalCents,
     ?string $imagePath = null
 ): bool {
-    $stmt = $pdo->prepare(
-        'INSERT INTO WishlistItems (WeddingID, Title, Description, GoalCents, ImagePath, SortOrder)
-         SELECT w.WeddingID, :title, :description, :goal, :image,
-                COALESCE((SELECT MAX(x.SortOrder) FROM WishlistItems x
-                          WHERE x.WeddingID = w.WeddingID), 0) + 1
-         FROM Weddings w
-         WHERE (w.OwnerID = :owner OR w.PartnerID = :partner)
-         ORDER BY w.WeddingID
-         LIMIT 1'
-    );
-    $stmt->execute([
-        'title' => $title,
-        'description' => $description,
-        'goal' => $goalCents,
-        'image' => $imagePath,
-        'owner' => $userId,
-        'partner' => $userId,
-    ]);
-    return $stmt->rowCount() === 1;
+    return (new \App\Item($pdo))->addForUser($userId, $title, $description, $goalCents, $imagePath = null);
 }
 
 // The caller has already fetched the item with getItemForUser(), so a 0 row
@@ -80,78 +38,33 @@ function updateItemForUser(
     ?string $imagePath,
     bool $replaceImage
 ): void {
-    $stmt = $pdo->prepare(
-        'UPDATE WishlistItems i
-         JOIN Weddings w ON w.WeddingID = i.WeddingID
-         SET i.Title = :title, i.Description = :description, i.GoalCents = :goal,
-         i.ImagePath = IF(:replace = 1, :image, i.ImagePath)
-         WHERE i.ItemID = :item
-           AND (w.OwnerID = :owner OR w.PartnerID = :partner)
-           AND i.ArchivedAt IS NULL'
+    (new \APP\Item($pdo))->update(
+        $userId,
+        $itemId,
+        $title,
+        $description,
+        $goalCents,
+        $imagePath,
+        $replaceImage
     );
-    $stmt->execute([
-        'title' => $title,
-        'description' => $description,
-        'goal' => $goalCents,
-        'replace' => $replaceImage ? 1 : 0,
-        'image' => $imagePath,
-        'item' => $itemId,
-        'owner' => $userId,
-        'partner' => $userId,
-    ]);
 }
 
 // Throws PDOException (error 1451) when the item has contributions. The page catches it.
 function deleteItemForUser(PDO $pdo, int $userId, int $itemId): bool
 {
-    $stmt = $pdo->prepare(
-        'DELETE i FROM WishlistItems i
-         JOIN Weddings w ON w.WeddingID = i.WeddingID
-         WHERE i.ItemID = :item
-           AND (w.OwnerID = :owner OR w.PartnerID = :partner)
-           AND i.ArchivedAt IS NULL'
-    );
-    $stmt->execute(['item' => $itemId, 'owner' => $userId, 'partner' => $userId]);
-    return $stmt->rowCount() === 1;
+    return (new \App\Item($pdo))->delete($userId, $itemId);
 }
 
 function archiveItemForUser(PDO $pdo, int $userId, int $itemId): bool
 {
-    $stmt = $pdo->prepare(
-        'UPDATE WishlistItems i
-         JOIN Weddings w ON w.WeddingID = i.WeddingID
-         SET i.ArchivedAt = NOW()
-         WHERE i.ItemID = :item
-           AND (w.OwnerID = :owner OR w.PartnerID = :partner)
-           AND i.ArchivedAt IS NULL'
-    );
-    $stmt->execute(['item' => $itemId, 'owner' => $userId, 'partner' => $userId]);
-    return $stmt->rowCount() === 1;
+    return (new \App\Item($pdo))->archive($userId, $itemId);
 }
 
 // Totals: the ownership filter sits once in the outer query, and the two subqueries
 // read each table separately, which avoids the fan-out trap.
 function getTotalsForUser(PDO $pdo, int $userId): array
 {
-    $stmt = $pdo->prepare(
-        "SELECT
-           (SELECT COALESCE(SUM(i.GoalCents), 0) FROM WishlistItems i
-            WHERE i.WeddingID = w.WeddingID AND i.ArchivedAt IS NULL) AS TotalGoalCents,
-           (SELECT COALESCE(SUM(c.AmountCents), 0) FROM Contributions c
-            JOIN WishlistItems i ON i.ItemID = c.ItemID
-            WHERE i.WeddingID = w.WeddingID AND c.Status = 'paid') AS TotalRaisedCents
-         FROM Weddings w
-         WHERE (w.OwnerID = :owner OR w.PartnerID = :partner)
-         ORDER BY w.WeddingID
-         LIMIT 1"
-    );
-    $stmt->execute(['owner' => $userId, 'partner' => $userId]);
-    $row = $stmt->fetch();
-
-    return [
-        'goal' => (int) ($row['TotalGoalCents'] ?? 0),
-        'raised' => (int) ($row['TotalRaisedCents'] ?? 0),
-    ];
+    return (new \App\Item($pdo))->totalsForUser($userId);
 }
 
 // Paid contributions, grouped by item in the caller. No emails are selected.
