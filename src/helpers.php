@@ -25,3 +25,8 @@ function env(string $k, ?string $d = null): ?string
 {
     return \App\Config::env($k, $d);
 }
+
+function guestUrl(string $token): string
+{
+    return \App\Config::get('app.url') . '/guest.php?t=' . urlencode($token);
+}

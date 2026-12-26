@@ -18,8 +18,8 @@ session_start();
 
 // require_once __DIR__.'/helpers.php';
 require_once __DIR__ . '/csrf.php';
-require_once __DIR__ . '/config.php';
 require_once __DIR__.'/uploads.php';
+
 
 
 ini_set('display_errors', 1);
