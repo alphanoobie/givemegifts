@@ -10,16 +10,16 @@ final class Mailer
     {
         $mail = new PHPMailer(true);                   // true = throw exceptions
         $mail->isSMTP();
-        $mail->Host          = env('MAIL_HOST', 'localhost');
-        $mail->Port          = (int) env('MAIL_PORT', '1025');
+        $mail->Host          = (string) Config::get('mail.host', 'localhost');
+        $mail->Port          = (int) Config::get('mail.port', 1025);
         $mail->SMTPAuth      = false;                  // Mailpit has no login or TLS
         $mail->SMTPAutoTLS   = false;
         $mail->SMTPKeepAlive = $keepAlive;
         $mail->Timeout       = $timeout;
         $mail->CharSet       = 'UTF-8';
         $mail->setFrom(
-            env('MAIL_FROM', 'no-reply@givemegifts.test'),
-            env('MAIL_FROM_NAME', 'Give Me Gifts')
+            (string) Config::get('mail.from', 'no-reply@givemegifts.test'),
+            (string) Config::get('mail.from_name', 'Give Me Gifts')
         );
         return $mail;
     }

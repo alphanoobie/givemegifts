@@ -15,9 +15,14 @@ function redirect(string $to, int $status = 302): never
     exit;
 }
 
+function render(string $template, array $data = [], int $status = 200): void
+{
+    \App\View::render($template, $data, $status);
+}
+
 function abort(int $status): never
 {
-    \App\View::render('errors/' . $status, [], $status);
+    \App\View::render('errors/' . $status, ['pageTitle' => 'Error ' . $status], $status);
     exit;
 }
 

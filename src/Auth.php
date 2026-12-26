@@ -3,7 +3,7 @@ namespace App;
 
 final class Auth
 {
-    public const LOGIN_URL = 'login.php';     // becomes /login in Build 5
+    public const LOGIN_URL = '/login.php';     // becomes /login in Build 5
 
     public static function id(): int
     {

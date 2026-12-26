@@ -8,7 +8,7 @@ final class Payments
 {
     public static function client(): StripeClient
     {
-        $key = env('STRIPE_SECRET_KEY');
+        $key = Config::get('stripe.secret');
 
         // This course runs on test keys only
         if ($key === null || !str_starts_with($key, 'sk_test_')) {

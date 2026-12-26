@@ -2,7 +2,6 @@
 namespace App;
 
 use PDO;
-use Throwable;
 
 final class Item
 {
@@ -16,29 +15,27 @@ final class Item
             'item_name' => trim($input['item_name'] ?? ''),
             'item_description' => trim($input['item_description'] ?? ''),
             'goal_amount' => trim($input['goal_amount'] ?? ''),
-
         ];
 
         $errors = [];
 
         if ($old['item_name'] === '' || mb_strlen($old['item_name']) > 150) {
-            $errors[] = 'Item name is required (MAx 150 characters).';
+            $errors[] = 'Item name is required (max 150 characters).';
         }
 
         if (mb_strlen($old['item_description']) > 1000) {
-            $errors[] = 'Description is too long (Max 1000 characters)';
+            $errors[] = 'Description is too long (max 1000 characters).';
         }
 
-        $goal = filter_var($old['goal_amount'], FILTER_VALIDATE_FLOAT);
-
-        if ($goal === false || $goal <= 0) {
+        $goalCents = Money::toCents($old['goal_amount']);
+        if ($goalCents === null || $goalCents <= 0) {
             $errors[] = 'Invalid goal amount.';
         }
 
         $item = $errors ? null : [
             'name' => $old['item_name'],
             'description' => $old['item_description'],
-            'goal_cents' => (int) ($goal * 100),
+            'goal_cents' => $goalCents,
         ];
 
         return ['errors' => $errors, 'old' => $old, 'item' => $item];
@@ -63,7 +60,7 @@ final class Item
         return $stmt->fetchAll();
     }
 
-    public function ForUser(int $userId, int $itemId): ?array
+    public function forUser(int $userId, int $itemId): ?array
     {
         $stmt = $this->pdo->prepare(
             'SELECT i.ItemID, i.WeddingID, i.Title, i.Description, i.GoalCents, i.ImagePath
@@ -233,7 +230,7 @@ final class Item
     }
 
 
-    public function GuestItem(int $weddingId, int $itemId): ?array
+    public function guestItem(int $weddingId, int $itemId): ?array
     {
         $stmt = $this->pdo->prepare("
     SELECT ItemID, Title 
