@@ -20,3 +20,8 @@ function abort(int $status): never
     \App\View::render('errors/' . $status, [], $status);
     exit;
 }
+
+function env(string $k, ?string $d = null): ?string
+{
+    return \App\Config::env($k, $d);
+}

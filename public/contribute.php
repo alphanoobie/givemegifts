@@ -1,5 +1,7 @@
 <?php
+use App\Config;
 
+require_once __DIR__ . '/../vendor/autoload.php';
 require_once __DIR__ . '/../includes/bootsrap.php';
 require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/contributions.php';
@@ -11,23 +13,20 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
     exit;
 }
-;
 
 verifyCsrf();
 
-$token = $_POST['t'] ?? '';
+$token  = $_POST['t'] ?? '';
 $itemId = filter_var($_POST['item'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 
 if (!is_string($token) || !preg_match('/^[0-9a-f]{32}$/D', $token) || $itemId === false) {
     http_response_code(404);
     exit('Not found.');
 }
-;
-
 
 try {
     $wedding = getWeddingByToken($pdo, $token);
-    $item = $wedding === null ? null : getGuestItem($pdo, (int) $wedding['WeddingID'], $itemId);
+    $item    = $wedding === null ? null : getGuestItem($pdo, (int) $wedding['WeddingID'], $itemId);
 } catch (PDOException $e) {
     error_log($e->getMessage());
     http_response_code(500);
@@ -36,19 +35,19 @@ try {
 
 if ($wedding === null || $item === null) {
     http_response_code(404);
-    exit('Not Found');
+    exit('Not found.');
 }
 
-$result = validate_contribution($_POST);
+$result  = validate_contribution($_POST);
 $backUrl = 'guest.php?t=' . urlencode($token) . '#item-' . $itemId;
 
 if ($result['errors']) {
     $_SESSION['contribute_flash'] = [
-        'item' => $itemId,
+        'item'   => $itemId,
         'errors' => $result['errors'],
-        'old' => $result['old'],
+        'old'    => $result['old'],
     ];
-    header('Location:' . $backUrl);
+    header('Location: ' . $backUrl);
     exit;
 }
 
@@ -57,9 +56,8 @@ try {
 } catch (RuntimeException $e) {
     error_log($e->getMessage());
     http_response_code(500);
-    exit('Payments are not availaibe right now.');
+    exit('Payments are not available right now.');
 }
-;
 
 try {
     $contributionId = createPendingContribution($pdo, $itemId, $result['clean']);
@@ -67,9 +65,9 @@ try {
     error_log($e->getMessage());
     http_response_code(500);
     exit('Something went wrong. Please try again.');
-};
+}
 
-$session = null;
+$session     = null;
 $checkoutUrl = null;
 
 try {
@@ -88,8 +86,8 @@ try {
         ]],
         'customer_email' => $result['clean']['email'],
         'metadata'       => ['contribution_id' => (string) $contributionId],
-        'success_url'    => BASE_URL . '/contribution_success.php?t=' . urlencode($token),
-        'cancel_url'     => BASE_URL . '/guest.php?t=' . urlencode($token) . '&cancelled=1',
+        'success_url'    => Config::get('app.url') . '/contribution_success.php?t=' . urlencode($token),
+        'cancel_url'     => Config::get('app.url') . '/guest.php?t=' . urlencode($token) . '&cancelled=1',
     ], [
         'idempotency_key' => 'contribution-' . $contributionId,
     ]);
@@ -98,7 +96,7 @@ try {
         throw new RuntimeException('Stripe returned no checkout URL.');
     }
 
-    // 4. Link our row to the session
+    // Link our row to the session
     setContributionSession($pdo, $contributionId, $session->id);
     $checkoutUrl = $session->url;
 } catch (\Stripe\Exception\ApiErrorException | PDOException | RuntimeException $e) {
@@ -128,6 +126,6 @@ try {
     exit;
 }
 
-// 5. Off to Stripe (303 makes the browser follow with a GET)
+// Off to Stripe (303 makes the browser follow with a GET)
 header('Location: ' . $checkoutUrl, true, 303);
 exit;

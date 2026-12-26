@@ -1,4 +1,5 @@
 <?php
+use App\Config;
 
 function validate_contribution(array $input): array
 {
@@ -28,15 +29,18 @@ function validate_contribution(array $input): array
     }
     ;
 
+    $minCents = (int) Config::get('limits.min_contribution_cents');
+    $maxCents = (int) Config::get('limits.max_contribution_cents');
+
     $cents = moneyToCents($old['amount']);
-    $min = '$' . number_format(MIN_CONTRIBUTION_CENTS / 100, 2);
-    $max = '$' . number_format(MAX_CONTRIBUTION_CENTS / 100, 2);
+    $min = '$' . number_format($minCents / 100, 2);
+    $max = '$' . number_format($maxCents / 100, 2);
 
     if ($cents === null) {
         $errors[] = 'Enter an amount';
-    } elseif ($cents < MIN_CONTRIBUTION_CENTS) {
-        $errors[] = "The mininmum contribution is $min";
-    } elseif ($cents > MAX_CONTRIBUTION_CENTS) {
+    } elseif ($cents < $minCents) {
+        $errors[] = "The minimum contribution is $min";
+    } elseif ($cents > $maxCents) {
         $errors[] = "The maximum contribution is $max";
     }
     ;

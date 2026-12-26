@@ -1,5 +1,6 @@
 <?php
 
+use App\Config;
 use Stripe\Exception\SignatureVerificationException;
 
 ini_set('display_errors', 0);
@@ -7,10 +8,10 @@ ini_set('log_errors', 1);
 ini_set('error_log', __DIR__ . '/../logs/php-error.log');
 
 require_once __DIR__ . '/../vendor/autoload.php';
-require_once __DIR__ . '/../includes/config.php';
 require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/mailer.php';
 require_once __DIR__ . '/../src/thankyou.php';
+
 
 function stripeLog(string $eventId, string $type, string $outcome)
 {

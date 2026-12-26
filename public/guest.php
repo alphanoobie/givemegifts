@@ -1,4 +1,6 @@
 <?php
+use App\Config;
+
 require_once __DIR__ . '/../includes/bootsrap.php';
 require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../src/guest_view.php';
@@ -45,13 +47,17 @@ if ($wedding === null) {
 
 $totalPercent = fundedPercent($totals['raised'], $totals['goal']);
 
+// Contribution limits come from config, and the template only prints these two numbers
+$minAmount = Config::get('limits.min_contribution_cents') / 100;
+$maxAmount = Config::get('limits.max_contribution_cents') / 100;
+
 $flash = $_SESSION['contribute_flash'] ?? [];
 unset($_SESSION['contribute_flash']);
 $flashItem = (int) ($flash['item'] ?? 0);
 
 $notice = $_SESSION['guest_notice'] ?? null;
-$cancelled = ($_GET['cancelled'] ?? '') === '1';
 unset($_SESSION['guest_notice']);
+$cancelled = ($_GET['cancelled'] ?? '') === '1';
 
 $pageTitle = $wedding['Title'];
 require __DIR__ . '/../includes/header.php';
@@ -60,9 +66,7 @@ require __DIR__ . '/../includes/header.php';
 <h1><?= e($wedding['Title']) ?></h1>
 
 <?php if ($notice): ?>
-  <p class="notice">
-    <?= e($notice) ?>
-  </p>
+  <p class="notice"><?= e($notice) ?></p>
 <?php endif; ?>
 
 <?php if ($cancelled): ?>
@@ -78,24 +82,22 @@ require __DIR__ . '/../includes/header.php';
   <ul>
     <?php foreach ($items as $item): ?>
       <?php
+      $itemId = (int) $item['ItemID'];
       $raised = (int) $item['RaisedCents'];
       $goal = (int) $item['GoalCents'];
       $percent = fundedPercent($raised, $goal);
       $barValue = min(100, $percent);
-      $names = $contributors[(int) $item['ItemID']] ?? [];
-      $itemId = (int) $item['ItemID'];
+      $names = $contributors[$itemId] ?? [];
       $mine = $flashItem === $itemId;               // did this item's form just fail?
       $errors = $mine ? ($flash['errors'] ?? []) : [];
       $old = $mine ? ($flash['old'] ?? []) : [];
+      $img = imageUrl($item['ImagePath'] ?? null);
       ?>
-      <li>
-
-        <!-- image -->
-        <?php $img = imageUrl($item['ImagePath'] ?? null); ?>
+      <li id="item-<?= $itemId ?>">
         <?php if ($img): ?>
           <img class="item-image" src="<?= e($img) ?>" alt="Photo of <?= e($item['Title']) ?>" loading="lazy">
         <?php endif; ?>
-        <!-- ---------------- -->
+
         <strong><?= e($item['Title']) ?></strong>
         <?php if (!empty($item['Description'])): ?>
           <br><?= e($item['Description']) ?>
@@ -107,46 +109,44 @@ require __DIR__ . '/../includes/header.php';
         <?php if ($names): ?>
           <br><small>Contributed by <?= e(implode(', ', array_column($names, 'FirstName'))) ?></small>
         <?php endif; ?>
+
+        <details <?= $mine ? 'open' : '' ?>>
+          <summary>Contribute to this gift</summary>
+
+          <?php if ($errors): ?>
+            <ul class="errors">
+              <?php foreach ($errors as $error): ?>
+                <li><?= e($error) ?></li>
+              <?php endforeach; ?>
+            </ul>
+          <?php endif; ?>
+
+          <form class="contribute-form" action="contribute.php" method="post">
+            <?= csrfField() ?>
+            <input type="hidden" name="t" value="<?= e($token) ?>">
+            <input type="hidden" name="item" value="<?= $itemId ?>">
+
+            <label for="amount-<?= $itemId ?>">Amount (AUD)</label>
+            <input type="number" id="amount-<?= $itemId ?>" name="amount"
+              min="<?= e((string) $minAmount) ?>" max="<?= e((string) $maxAmount) ?>"
+              step="0.01" required value="<?= e($old['amount'] ?? '') ?>">
+
+            <label for="name-<?= $itemId ?>">Your name</label>
+            <input type="text" id="name-<?= $itemId ?>" name="guest_name" maxlength="100" autocomplete="name" required
+              value="<?= e($old['guest_name'] ?? '') ?>">
+
+            <label for="email-<?= $itemId ?>">Your email</label>
+            <input type="email" id="email-<?= $itemId ?>" name="guest_email" maxlength="255" autocomplete="email"
+              required value="<?= e($old['guest_email'] ?? '') ?>">
+
+            <label for="msg-<?= $itemId ?>">Message (optional)</label>
+            <textarea id="msg-<?= $itemId ?>" name="message" rows="2"
+              maxlength="500"><?= e($old['message'] ?? '') ?></textarea>
+
+            <button type="submit">Continue to payment</button>
+          </form>
+        </details>
       </li>
-
-      <!-- Contribute Form -->
-      <details <?= $mine ? 'open' : '' ?>>
-        <summary>Contribute to this gift</summary>
-
-        <?php if ($errors): ?>
-          <ul class="errors">
-            <?php foreach ($errors as $error): ?>
-              <li>
-                <?= e($error) ?>
-              </li>
-            <?php endforeach; ?>
-          </ul>
-        <?php endif; ?>
-
-        <form action="contribute.php" method="post">
-          <?= csrfField() ?>
-          <input type="hidden" name="t" value="<?= e($token) ?>">
-          <input type="hidden" name="item" value="<?= $itemId ?>">
-
-          <label for="amount-<?= $itemId ?>">Amount (AUD)</label>
-          <input type="number" id="amount-<?= $itemId ?>" name="amount" min="<?= MIN_CONTRIBUTION_CENTS / 100 ?>"
-            max="<?= MAX_CONTRIBUTION_CENTS / 100 ?>" step="0.01" required value="<?= e($old['amount'] ?? '') ?>">
-
-          <label for="name-<?= $itemId ?>">Your name</label>
-          <input type="text" id="name-<?= $itemId ?>" name="guest_name" maxlength="100" autocomplete="name" required
-            value="<?= e($old['guest_name'] ?? '') ?>">
-
-          <label for="email-<?= $itemId ?>">Your email</label>
-          <input type="email" id="email-<?= $itemId ?>" name="guest_email" maxlength="255" autocomplete="email" required
-            value="<?= e($old['guest_email'] ?? '') ?>">
-
-          <label for="msg-<?= $itemId ?>">Message (optional)</label>
-          <textarea id="msg-<?= $itemId ?>" name="message" rows="2"
-            maxlength="500"><?= e($old['message'] ?? '') ?></textarea>
-
-          <button type="submit">Continue to payment</button>
-        </form>
-      </details>
     <?php endforeach; ?>
   </ul>
 <?php endif; ?>
@@ -159,7 +159,7 @@ require __DIR__ . '/../includes/header.php';
 </p>
 
 <script>
-  document.querySelectorAll('form[action="contribute.php"]').forEach(function (form) {
+  document.querySelectorAll('form.contribute-form').forEach(function (form) {
     var button = form.querySelector('button[type="submit"]');
     form.addEventListener('submit', function () {
       button.disabled = true;

@@ -1,4 +1,6 @@
 <?php
+use App\Config;
+
 require_once __DIR__ . '/../includes/bootsrap.php';
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/db.php';
@@ -8,9 +10,6 @@ require_once __DIR__ . '/../src/weddings.php';
 require_once __DIR__ . '/../src/invites.php';
 requireLogin();
 
-const MAX_INVITES_PER_SEND = 50;
-const MAX_INVITES_PER_DAY = 100;
-
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
     exit;
@@ -18,8 +17,11 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 verifyCsrf();
 set_time_limit(60);
 
+$maxPerSend = (int) Config::get('limits.max_invites_per_send');
+$maxPerDay  = (int) Config::get('limits.max_invites_per_day');
+
 $userId = currentUserId();
-$raw = is_string($_POST['emails'] ?? null) ? $_POST['emails'] : '';
+$raw    = is_string($_POST['emails'] ?? null) ? $_POST['emails'] : '';
 
 function backWithErrors(array $errors, string $raw): never
 {
@@ -46,16 +48,16 @@ try {
         $errors[] = 'Enter at least one email address.';
     }
     if ($parsed['invalid']) {
-        $shown = array_map(fn($s) => mb_substr($s, 0, 60), array_slice($parsed['invalid'], 0, 10));
+        $shown    = array_map(fn($s) => mb_substr($s, 0, 60), array_slice($parsed['invalid'], 0, 10));
         $errors[] = 'These do not look like email addresses: ' . implode(', ', $shown)
             . (count($parsed['invalid']) > 10 ? ' and more' : '') . '. Nothing was sent.';
     }
-    if (count($parsed['valid']) > MAX_INVITES_PER_SEND) {
+    if (count($parsed['valid']) > $maxPerSend) {
         $errors[] = 'You entered ' . count($parsed['valid']) . ' addresses. The limit is '
-            . MAX_INVITES_PER_SEND . ' per send. Nothing was sent.';
+            . $maxPerSend . ' per send. Nothing was sent.';
     }
 
-    $remaining = MAX_INVITES_PER_DAY - invitesSentTodayForUser($pdo, $userId);
+    $remaining = $maxPerDay - invitesSentTodayForUser($pdo, $userId);
     if (!$errors && count($parsed['valid']) > max(0, $remaining)) {
         $errors[] = 'You can send ' . max(0, $remaining) . ' more invitations today. Nothing was sent.';
     }
@@ -64,15 +66,14 @@ try {
         backWithErrors($errors, $raw);
     }
 
-    $link = guestUrl($wedding['InviteToken']);
+    $link   = guestUrl($wedding['InviteToken']);
     $result = sendInviteEmails($parsed['valid'], $wedding['Title'], $link);
-
 
     foreach ($result['sent'] as $email) {
         try {
             logInviteForUser($pdo, $userId, $email);
         } catch (PDOException $e) {
-            error_log('Invite log failed: ' . $e->getMessage());
+            error_log('Invite log failed: ' . $e->getMessage());   // the email already went out
         }
     }
 } catch (PDOException $e) {
@@ -89,7 +90,6 @@ if ($result['failed']) {
     $message .= ' ' . count($result['failed']) . ' could not be sent: '
         . implode(', ', array_slice($result['failed'], 0, 10)) . '.';
 }
-
 $_SESSION['flash_message'] = $message;
 
 header('Location: wishlist.php#invite');
