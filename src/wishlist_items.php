@@ -70,21 +70,5 @@ function getTotalsForUser(PDO $pdo, int $userId): array
 // Paid contributions, grouped by item in the caller. No emails are selected.
 function listContributorsForUser(PDO $pdo, int $userId): array
 {
-    $stmt = $pdo->prepare(
-        "SELECT c.ItemID, c.GuestName, c.Message, c.CreatedAt
-         FROM Contributions c
-         JOIN WishlistItems i ON i.ItemID = c.ItemID
-         JOIN Weddings w ON w.WeddingID = i.WeddingID
-         WHERE (w.OwnerID = :owner OR w.PartnerID = :partner)
-           AND i.ArchivedAt IS NULL
-           AND c.Status = 'paid'
-         ORDER BY c.CreatedAt DESC, c.ContributionID DESC"
-    );
-    $stmt->execute(['owner' => $userId, 'partner' => $userId]);
-
-    $byItem = [];
-    foreach ($stmt->fetchAll() as $row) {
-        $byItem[(int) $row['ItemID']][] = $row;
-    }
-    return $byItem;
+    return (new \App\Contribution($pdo))->paidByItemForUser($userId);
 }
