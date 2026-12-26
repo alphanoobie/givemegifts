@@ -1,15 +1,6 @@
 <?php
-
-require_once __DIR__ . '/../vendor/autoload.php';
-
+// temporary shim, deleted at the end of Stage 4
 function stripeClient(): \Stripe\StripeClient
 {
-    $key = env('STRIPE_SECRET_KEY');
-
-    if ($key === null) {
-        throw new RuntimeException('Cannot find STRIPE SECRET KEY');
-    }
-    ;
-
-    return new \Stripe\StripeClient($key);
+    return \App\Payments::client();
 }
