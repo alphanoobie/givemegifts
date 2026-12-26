@@ -4,7 +4,9 @@ if (PHP_SAPI !== 'cli') {
     exit('Run this from the command line.');
 }
 
-require __DIR__ . '/../includes/db.php';
+require __DIR__ . '/../vendor/autoload.php';
+
+$pdo = \App\Db::pdo();
 
 $count = isset($argv[1]) ? max(1, (int) $argv[1]) : 1000;
 
