@@ -38,7 +38,14 @@ final class View
             throw new RuntimeException('Layout template not found.');
         }
 
-        $pageTitle = $data['pageTitle'] ?? 'My Site';
+        $pageTitle = $data['pageTitle'] ?? 'givemegifts';
+        $metaDescription = $data['metaDescription'] ?? null;
+        $layoutMode = $data['layoutMode'] ?? 'default';
+        $guestHeader = $data['guestHeader'] ?? false;
+        $hideFooter = $data['hideFooter'] ?? false;
+        $scrollVariant = $data['scrollVariant'] ?? '';
+        $activeNav = $data['activeNav'] ?? '';
+        $initialOpen = $data['initialOpen'] ?? false;
         $isLoggedIn = Auth::check();
 
         require $layoutFile;

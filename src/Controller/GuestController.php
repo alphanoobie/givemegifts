@@ -47,20 +47,28 @@ final class GuestController
         $notice = $_SESSION['guest_notice'] ?? null;
         unset($_SESSION['guest_notice']);
 
+        $flashItem = (int) ($flash['item'] ?? 0);
+        $cancelled = ($_GET['cancelled'] ?? '') === '1';
+
         render('guest', [
-            'pageTitle'    => $wedding['Title'],
-            'token'        => $token,
-            'wedding'      => $wedding,
-            'items'        => $items,
-            'totals'       => $totals,
-            'contributors' => $contributors,
-            'totalPercent' => fundedPercent($totals['raised'], $totals['goal']),
-            'minAmount'    => Config::get('limits.min_contribution_cents') / 100,
-            'maxAmount'    => Config::get('limits.max_contribution_cents') / 100,
-            'flash'        => $flash,
-            'flashItem'    => (int) ($flash['item'] ?? 0),
-            'notice'       => $notice,
-            'cancelled'    => ($_GET['cancelled'] ?? '') === '1',
+            'pageTitle'     => $wedding['Title'],
+            'layoutMode'    => 'scroll',
+            'scrollVariant' => 'guest',
+            'guestHeader'   => true,
+            'hideFooter'    => true,
+            'initialOpen'   => ($notice !== null || $cancelled || $flashItem > 0),
+            'token'         => $token,
+            'wedding'       => $wedding,
+            'items'         => $items,
+            'totals'        => $totals,
+            'contributors'  => $contributors,
+            'totalPercent'  => fundedPercent($totals['raised'], $totals['goal']),
+            'minAmount'     => Config::get('limits.min_contribution_cents') / 100,
+            'maxAmount'     => Config::get('limits.max_contribution_cents') / 100,
+            'flash'         => $flash,
+            'flashItem'     => $flashItem,
+            'notice'        => $notice,
+            'cancelled'     => $cancelled,
         ]);
     }
 
@@ -182,8 +190,11 @@ final class GuestController
             : '/index.php';
 
         render('contribution_success', [
-            'pageTitle' => 'Thank you',
-            'backUrl'   => $backUrl,
+            'pageTitle'   => 'Thank you',
+            'layoutMode'  => 'fx',
+            'guestHeader' => true,
+            'hideFooter'  => true,
+            'backUrl'     => $backUrl,
         ]);
     }
 

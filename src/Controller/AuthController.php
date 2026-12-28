@@ -22,9 +22,10 @@ final class AuthController
         unset($_SESSION['login_flash']);
 
         render('login', [
-            'pageTitle' => 'Log in',
-            'errors'    => $flash['errors'] ?? [],
-            'old'       => $flash['old'] ?? [],
+            'pageTitle'  => 'Log in',
+            'layoutMode' => 'fx',
+            'errors'     => $flash['errors'] ?? [],
+            'old'        => $flash['old'] ?? [],
         ]);
     }
 
@@ -70,9 +71,10 @@ final class AuthController
         unset($_SESSION['signup_flash']);
 
         render('signup', [
-            'pageTitle' => 'Sign up',
-            'errors'    => $flash['errors'] ?? [],
-            'old'       => $flash['old'] ?? [],
+            'pageTitle'  => 'Sign up',
+            'layoutMode' => 'fx',
+            'errors'     => $flash['errors'] ?? [],
+            'old'        => $flash['old'] ?? [],
         ]);
     }
 

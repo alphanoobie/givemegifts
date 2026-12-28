@@ -6,7 +6,11 @@ final class HomeController
     public function index(): void
     {
         render('home', [
-            'pageTitle' => 'Home',
+            'pageTitle'     => 'givemegifts — Your wedding wishlist, shared with one link',
+            'layoutMode'    => 'scroll',
+            'scrollVariant' => 'home',
+            'hideFooter'    => true,
+            'activeNav'     => 'home',
         ]);
     }
 
@@ -14,6 +18,7 @@ final class HomeController
     {
         render('about', [
             'pageTitle' => 'About',
+            'activeNav' => 'about',
         ]);
     }
 }

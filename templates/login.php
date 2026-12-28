@@ -1,24 +1,34 @@
-<h1>Log in</h1>
+<?php require __DIR__ . '/partials/fx.php'; ?>
 
-<?php if ($errors): ?>
-  <ul class="errors">
-    <?php foreach ($errors as $error): ?>
-      <li><?= e($error) ?></li>
-    <?php endforeach; ?>
-  </ul>
-<?php endif; ?>
+<div class="box box--auth">
+  <h1>Welcome back</h1>
+  <p>Log in to manage your wedding wishlist.</p>
 
-<form action="/handle_login.php" method="post">
-  <?= \App\Csrf::field() ?>
+  <?php if ($errors): ?>
+    <ul class="errors" role="alert">
+      <?php foreach ($errors as $error): ?>
+        <li><?= e($error) ?></li>
+      <?php endforeach; ?>
+    </ul>
+  <?php endif; ?>
 
-  <label for="email">Email</label>
-  <input type="email" id="email" name="email" maxlength="255" autocomplete="email" required
-    value="<?= e($old['email'] ?? '') ?>">
+  <form action="/handle_login.php" method="post">
+    <?= \App\Csrf::field() ?>
 
-  <label for="password">Password</label>
-  <input type="password" id="password" name="password" maxlength="72" autocomplete="current-password" required>
+    <label for="email">Email
+      <input type="email" id="email" name="email" maxlength="255" autocomplete="email" required
+        placeholder="you@example.com" value="<?= e($old['email'] ?? '') ?>">
+    </label>
 
-  <button type="submit">Log in</button>
-</form>
+    <label for="password">Password
+      <input type="password" id="password" name="password" maxlength="72" autocomplete="current-password" required
+        placeholder="Enter your password">
+    </label>
 
-<p>No account yet? <a href="/signup.php">Sign up</a></p>
+    <div class="form-actions">
+      <button type="submit" class="b">Log in</button>
+    </div>
+  </form>
+
+  <p class="form-helper">Don&rsquo;t have an account? <a href="/signup.php">Sign up</a></p>
+</div>
